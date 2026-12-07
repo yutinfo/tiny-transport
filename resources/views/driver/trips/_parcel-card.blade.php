@@ -15,7 +15,8 @@
     $codSettled = ! $hasCod || $isPaid || $isWaived;
 @endphp
 
-<div class="driver-parcel-card mb-3 {{ ($isActive ?? true) ? 'driver-parcel-card--active' : 'driver-parcel-card--completed' }}">
+<div class="driver-parcel-card mb-3 {{ ($isActive ?? true) ? 'driver-parcel-card--active' : 'driver-parcel-card--completed' }}"
+     data-parcel-code="{{ $item->parcel_code }}" tabindex="-1">
     <div class="d-flex justify-content-between align-items-start mb-2">
         <div>
             <h6 class="font-weight-bold mb-0 text-primary">{{ $item->parcel_code }}</h6>
@@ -41,6 +42,13 @@
         <strong>COD:</strong> {{ number_format($item->cod_amount, 2) }} บาท
         <span class="text-muted">| เก็บแล้ว {{ number_format($item->collected_amount, 2) }} บาท</span>
     </div>
+
+    @if($item->pod_photo_path || $item->pod_signature_path)
+        <div class="mb-2">
+            <span class="badge badge-success mb-1">✓ มีหลักฐานแล้ว</span>
+            @include('partials.trip-item-proof', ['proofRoute' => 'driver.trip-items.proof.show'])
+        </div>
+    @endif
 
     @if($isActive ?? true)
         <div class="driver-action-grid">
@@ -167,4 +175,14 @@
             @endif
         @endif
     </div>
+
+    @if(! $readOnly)
+        <button type="button" class="btn btn-outline-primary btn-block py-2 mt-2"
+                data-toggle="modal" data-target="#driver-proof-modal"
+                data-proof-url="{{ route('driver.trip-items.proof.store', $item) }}"
+                data-proof-recipient="{{ $item->pod_recipient_name }}"
+                data-has-proof="{{ $item->pod_photo_path || $item->pod_signature_path ? '1' : '0' }}">
+            <i class="fas fa-camera mr-1" aria-hidden="true"></i> หลักฐานการส่ง
+        </button>
+    @endif
 </div>

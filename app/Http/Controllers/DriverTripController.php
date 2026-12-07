@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ChecksDriverTripItemOwnership;
 use App\Models\Trip;
 use App\Models\TripItem;
 use App\Services\TripService;
@@ -12,6 +13,8 @@ use InvalidArgumentException;
 
 class DriverTripController extends Controller
 {
+    use ChecksDriverTripItemOwnership;
+
     public function __construct(private TripService $tripService)
     {
     }
@@ -129,17 +132,6 @@ class DriverTripController extends Controller
             'returnReasons' => $this->returnReasons(),
             'readOnly' => $this->isReadOnly($trip),
         ]);
-    }
-
-    private function ensureDriverOwnsTripItem(TripItem $tripItem): TripItem
-    {
-        $tripItem = $tripItem->fresh(['trip']) ?: $tripItem;
-
-        if (! $tripItem->trip || (int) $tripItem->trip->driver_user_id !== (int) Auth::id()) {
-            abort(403);
-        }
-
-        return $tripItem;
     }
 
     private function handleDeliveryStatusUpdate(TripItem $tripItem, Request $request): void

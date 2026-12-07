@@ -27,6 +27,7 @@ class TripItem extends Model
         'cod_amount' => 'decimal:2',
         'collected_amount' => 'decimal:2',
         'delivered_at' => 'datetime:Y-m-d H:i:s',
+        'pod_captured_at' => 'datetime',
         'created_at' => 'datetime:Y-m-d H:i:s',
         'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
@@ -43,6 +44,10 @@ class TripItem extends Model
         'failed_reason',
         'note',
         'delivered_at',
+        'pod_photo_path',
+        'pod_signature_path',
+        'pod_recipient_name',
+        'pod_captured_at',
         'created_by',
         'updated_by',
     ];

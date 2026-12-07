@@ -112,6 +112,10 @@
                 </div>
             </div>
         @else
+            <button type="button" class="btn btn-outline-primary btn-block py-2 mb-3" data-toggle="modal" data-target="#driver-qr-modal">
+                <i class="fas fa-qrcode mr-1" aria-hidden="true"></i> สแกน QR
+            </button>
+
             {{-- Active / Pending Section --}}
             <h6 class="font-weight-bold mb-3 text-primary">
                 <i class="fas fa-hourglass-half mr-1"></i>
@@ -150,4 +154,12 @@
         @endif
     </div>
 </div>
+
+@if($items->isNotEmpty())
+    @include('driver.trips._qr-modal')
+    @if(! $readOnly)
+        @include('driver.trips._proof-modal')
+    @endif
+    @include('driver.trips._trip-scripts')
+@endif
 @endsection

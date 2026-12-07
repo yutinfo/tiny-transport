@@ -8,6 +8,12 @@
         @endif
     </div>
 
+    @if($item->pod_photo_path || $item->pod_signature_path)
+        <div class="mt-2">
+            @include('partials.trip-item-proof', ['proofRoute' => Route::has('admin.trip-items.proof.show') ? 'admin.trip-items.proof.show' : null])
+        </div>
+    @endif
+
     @if(! $readOnly)
         <details class="ta-trip-item-details">
             <summary>อัปเดตสถานะจัดส่ง</summary>

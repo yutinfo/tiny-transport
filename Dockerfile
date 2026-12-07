@@ -16,6 +16,7 @@ RUN apt-get update \
     # Do not advertise Apache/PHP versions to scanners (zz- so it loads after Debian security.conf).
     && printf "ServerTokens Prod\nServerSignature Off\nTraceEnable Off\n" > /etc/apache2/conf-available/zz-security-hardening.conf \
     && printf "expose_php = Off\n" > /usr/local/etc/php/conf.d/zz-security.ini \
+    && printf "upload_max_filesize = 5M\npost_max_size = 8M\n" > /usr/local/etc/php/conf.d/uploads.ini \
     && a2enconf servername zz-security-hardening \
     && rm -rf /var/lib/apt/lists/*
 

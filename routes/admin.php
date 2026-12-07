@@ -91,6 +91,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/trip-items/{tripItem}/remove', [App\Http\Controllers\TripController::class, 'removeItem'])->name('admin.trip-items.remove');
         Route::post('/trip-items/{tripItem}/delivery-status', [App\Http\Controllers\TripController::class, 'updateDeliveryStatus'])->name('admin.trip-items.delivery-status');
         Route::post('/trip-items/{tripItem}/payment-status', [App\Http\Controllers\TripController::class, 'updatePaymentStatus'])->name('admin.trip-items.payment-status');
+        Route::get('/trip-items/{tripItem}/proof/{kind}', [App\Http\Controllers\TripItemProofController::class, 'show'])->whereIn('kind', ['photo', 'signature'])->name('admin.trip-items.proof.show');
         Route::delete('/trip-costs/{tripCost}', [App\Http\Controllers\TripCostController::class, 'destroy'])->name('admin.trip-costs.destroy');
         Route::post('/driver/trip-items/{tripItem}/delivery-status', [App\Http\Controllers\DriverTripController::class, 'updateDeliveryStatus'])->name('admin.driver.trip-items.delivery-status');
         Route::post('/driver/trip-items/{tripItem}/payment-status', [App\Http\Controllers\DriverTripController::class, 'updatePaymentStatus'])->name('admin.driver.trip-items.payment-status');

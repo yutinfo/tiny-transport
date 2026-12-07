@@ -605,7 +605,7 @@ class TripService
         }
     }
 
-    private function ensureTripModifiable(Trip $trip): void
+    public function ensureTripModifiable(Trip $trip): void
     {
         if (in_array($trip->status, [Trip::STATUS_COMPLETED, Trip::STATUS_CANCELLED], true)) {
             throw new InvalidArgumentException('ไม่สามารถแก้ไขรอบจัดส่งที่เสร็จสิ้นหรือยกเลิกแล้ว');

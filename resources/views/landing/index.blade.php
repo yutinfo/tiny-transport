@@ -19,10 +19,7 @@
     <meta name="twitter:title" content="{{ config('app.name') }} — ขนส่งพัสดุด่วนทั่วไทย">
     <meta name="twitter:description" content="บริการขนส่งพัสดุด่วน เก็บเงินปลายทาง ติดตามสถานะแบบเรียลไทม์ ครอบคลุมทุกพื้นที่">
 
-    {{-- Fonts: Noto Sans Thai (Thai body) + Space Grotesk (Latin display) --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    {{-- Fonts (Noto Sans Thai + Space Grotesk) are self-hosted: resources/sass/_fonts.scss, bundled by @vite. --}}
 
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }

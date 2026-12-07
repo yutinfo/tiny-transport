@@ -28,7 +28,7 @@
                             <option value="">-- เลือก --</option>
                             @php($roleLabels = \App\Models\User::roleLabels())
                             @foreach($roleLabels as $roleValue => $roleLabel)
-                                <option value="{{ $roleValue }}" @isset($data->role_name) {{ $data->role_name === $roleValue ? 'selected' : '' }} @endif>
+                                <option value="{{ $roleValue }}" @selected(old('role_name', $data->role_name ?? '') === $roleValue)>
                                     {{ $roleLabel }}
                                 </option>
                             @endforeach

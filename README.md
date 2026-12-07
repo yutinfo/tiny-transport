@@ -1,281 +1,159 @@
+<div align="center">
+
 # Tiny Transport
 
-ระบบจัดการขนส่งและพัสดุขนาดเล็ก พัฒนาด้วย Laravel 13 — มีหน้าเว็บสาธารณะ (landing + ติดตามพัสดุ) ธีม tech-blue ด้วย Vue 3, หน้าแอดมินบน AdminLTE 3 สำหรับสร้างใบสั่งงาน รับพัสดุ จัดรอบจัดส่ง จัดการคนขับ และสรุปข้อมูล COD/ต้นทุน พร้อม driver portal สำหรับพนักงานขับรถ
+**ระบบบริหารงานขนส่งพัสดุสำหรับธุรกิจขนาดเล็ก — ตั้งแต่รับออเดอร์ จัดรอบรถ ส่งถึงมือผู้รับ จนปิดยอด COD**
 
-## Features
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.6-777BB4?logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?logo=mysql&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Playwright](https://img.shields.io/badge/E2E-Playwright-2EAD33?logo=playwright&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-### Public (ไม่ต้องเข้าสู่ระบบ)
-- **Landing Page** (`/`) - หน้าแรกบริษัท ธีม tech-blue พร้อมช่องค้นหาพัสดุ ลิงก์เข้าสู่ระบบพนักงาน (ผู้ใช้ที่ login อยู่จะถูกส่งไป dashboard ของตนเอง)
-- **Parcel Tracking** (`/tracking`) - ติดตามพัสดุด้วยรหัส รองรับหลายรหัสพร้อมกัน (สูงสุด 10), ไทม์ไลน์สถานะ, แชร์ลิงก์ `?q=CODE1,CODE2` (เส้นทางเดิม `/web` redirect มาที่นี่)
+[คู่มือผู้ใช้](docs/README.md) · [เริ่มต้นใช้งาน](#เริ่มต้นใช้งาน) · [การทดสอบ](docs/developer/testing.md) · [นำขึ้นระบบจริง](docs/developer/deployment.md)
 
-### Admin (`/admin/*`)
-- **Orders & Order Receive** - สร้างใบสั่งงานขนส่ง บันทึกรายการผู้รับหลายรายการต่อออเดอร์ และลบรายการรับงานได้
-- **นำเข้าผู้รับจาก CSV** (`/admin/orders/import`) - สร้าง 1 ออเดอร์พร้อมผู้รับสูงสุด 500 รายการจากไฟล์ CSV (มีไฟล์ตัวอย่างให้ดาวน์โหลด) ถ้ามีแถวผิดจะไม่บันทึกเลยและแจ้งเลขแถวที่ผิด
-- **Contacts** - จัดการข้อมูลผู้ติดต่อ พร้อม API สำหรับค้นหา/แนะนำข้อมูลผู้ติดต่อ
-- **Dashboard** - สรุปยอดพัสดุ รายรับ COD สถานะจัดส่ง สถานะรอบขนส่ง และรายการล่าสุด
-- **Trip Management** - สร้างรอบจัดส่ง มอบหมายพัสดุเข้ารอบ เริ่มรอบ ปิดรอบ ยกเลิกรอบ และแก้ไขข้อมูลรอบ
-- **Driver Management** - ฐานข้อมูลคนขับรถ (master data) ที่ `/admin/drivers`: CRUD ค้นหา/กรอง ผูกบัญชี login (สร้างใหม่/ผูกบัญชีเดิม), รีเซ็ตรหัสผ่าน, ปิด/เปิดใช้งาน (ซิงก์สถานะบัญชี login), สถิติการจัดส่ง และตอนสร้างรอบเลือกคนขับจุดเดียวด้วย Select2 พร้อมสถานะ ว่าง/ไม่ว่าง ของวันนั้น (staff ดูได้, admin จัดการได้)
-- **COD & Cost Tracking** - บันทึกยอดเก็บเงินปลายทาง ยอดที่เก็บได้ ต้นทุนรอบจัดส่ง และสรุปกำไร/ขาดทุน
-- **Parcel Labels & QR** - พิมพ์ใบปะหน้าพัสดุจากออเดอร์หรือรอบจัดส่ง พร้อม QR สำหรับติดตามพัสดุ
-- **Parcel Tracking (ภายใน)** - ค้นหา/ดูไทม์ไลน์พัสดุจากรหัสพัสดุ และบันทึกประวัติการแจ้งเตือนลูกค้า
-- **Server-side DataTables** - ตารางหลัก (ออเดอร์, รอบจัดส่ง, เลือกพัสดุเข้ารอบ, พัสดุในรอบ, ค้นหาพัสดุ) โหลด/ค้นหา/เรียงผ่าน AJAX endpoint `*/data`
-- **CSV Export** - ส่งออกรายการรอบจัดส่ง รายการพัสดุในรอบ และสรุป COD เป็น CSV (กันสูตร Excel/CSV injection)
-- **Audit Log** (`/admin/audit-logs`, admin) - บันทึกการเข้าสู่ระบบ/ออกจากระบบ/login ล้มเหลว/ถูกล็อก และการสร้าง-แก้ไข-ลบ ออเดอร์ ผู้รับ รอบจัดส่ง พัสดุในรอบ (รวมยอด COD) คนขับ และผู้ใช้ พร้อม IP — ค่าลับถูกปิดบัง และลบรายการเก่ากว่า 365 วันอัตโนมัติ
+![แดชบอร์ด](docs/images/admin-dashboard.png)
 
-### Driver Portal (`/driver/*`)
-- มุมมอง mobile-first ของพนักงานขับรถ: รายการรอบที่ได้รับมอบหมาย เริ่มรอบ อัปเดตสถานะจัดส่ง/การเก็บเงิน COD และส่งยอดปิดรอบ — เห็นเฉพาะรอบของตนเอง
-- **หลักฐานการส่ง (POD)** - ถ่ายรูปพัสดุ ให้ผู้รับเซ็นชื่อบนจอ และบันทึกชื่อผู้รับ — ไฟล์เก็บแบบ private ดูได้เฉพาะคนขับเจ้าของรอบและแอดมิน/พนักงาน
-- **สแกน QR** - สแกน QR บนใบปะหน้าด้วยกล้องมือถือ (หรือพิมพ์รหัส) เพื่อเลื่อนไปที่พัสดุนั้นในรอบ
+</div>
 
-### อื่นๆ
-- **Location API** - API จังหวัด อำเภอ และตำบล สำหรับฟอร์มที่อยู่
+## ภาพรวม
 
-## Tech Stack
+Tiny Transport รวมงานขนส่งทั้งวันไว้ในระบบเดียว ใช้ได้ 3 กลุ่มผู้ใช้
 
-- **Backend:** Laravel 13, PHP 8.6 (รองรับ 8.3+)
-- **Auth/API:** Laravel Sanctum 4
-- **Frontend:** Vite 8 (laravel-vite-plugin), Sass
-- **UI (admin/driver):** AdminLTE 3.2, Bootstrap 4.6, jQuery 3.8
-- **UI (public pages):** Vue 3.5 SPA แยก entry ต่อหน้า (`resources/js/landing/app.js`, `resources/js/tracking/app.js`)
-- **Database:** MySQL 8.4 LTS
-- **Docker:** PHP 8.6 Apache, MySQL 8.4
+| ผู้ใช้ | ใช้ทำอะไร |
+| --- | --- |
+| **แอดมิน / พนักงาน** | รับออเดอร์ (ฟอร์มหรือ CSV) จัดรอบจัดส่ง มอบหมายคนขับ ตรวจยอด COD ปิดรอบ ดูรายงานและบันทึกการใช้งาน |
+| **คนขับ** | แอปบนมือถือ: เริ่มรอบ สแกน QR หาพัสดุ เก็บเงิน COD ถ่ายรูปและเก็บลายเซ็นผู้รับ ส่งยอดปิดรอบ |
+| **ลูกค้า** | ติดตามพัสดุออนไลน์ได้ทันทีโดยไม่ต้องสมัครสมาชิก |
 
-ชื่อแบรนด์ทั้งระบบอ่านจาก `APP_NAME` ใน `.env` (`config('app.name')`) — เปลี่ยนชื่อบริษัทได้ที่จุดเดียว
+```mermaid
+flowchart LR
+    A[รับออเดอร์<br/>ฟอร์ม / CSV] --> B[สร้างรอบ<br/>เลือกคนขับ]
+    B --> C[เลือกพัสดุ<br/>มอบหมายรอบ]
+    C --> D[คนขับนำส่ง<br/>QR · COD · หลักฐาน]
+    D --> E[ส่งยอด]
+    E --> F[แอดมินตรวจ<br/>ปิดรอบ]
+    D -. ไทม์ไลน์ .-> G[ลูกค้าติดตามพัสดุ]
+```
 
-## Requirements
+## ความสามารถหลัก
 
-- PHP 8.3+ (แนะนำ 8.6) พร้อม ext `intl`, `mbstring`, `pdo_mysql`, `zip`
-- Composer 2
-- MySQL 8.4
-- Node.js 22+ + npm
-- Docker + Docker Compose ถ้ารันด้วย Docker
+**งานหลังบ้าน**
+- ออเดอร์หลายผู้รับต่อใบ พร้อมสมุดรายชื่อที่เติมข้อมูลให้อัตโนมัติจากเบอร์โทร
+- นำเข้าผู้รับจาก CSV ครั้งละสูงสุด 500 รายการ ตรวจทั้งไฟล์ก่อนบันทึก (ผ่านทั้งไฟล์หรือไม่บันทึกเลย)
+- จัดรอบจัดส่งพร้อมสถานะคนขับ ว่าง/มีรอบแล้ว ของวันนั้น
+- ใบปะหน้าพัสดุพร้อม QR พิมพ์ได้ทั้งออเดอร์หรือทั้งรอบ
+- ติดตาม COD ค่าใช้จ่ายรอบ และกำไร/ขาดทุนต่อรอบ
+- ส่งออก CSV (รอบ, พัสดุในรอบ, สรุป COD) ที่ป้องกัน CSV injection
+- ค้นหาพัสดุ ไทม์ไลน์สถานะ และบันทึกการแจ้งลูกค้า
 
-## Local Setup
+**แอปคนขับ (mobile-first)**
+- เห็นเฉพาะรอบของตัวเอง
+- สแกน QR บนใบปะหน้าเพื่อไปที่พัสดุทันที
+- หลักฐานการส่ง: รูปถ่าย ลายเซ็นบนจอ และชื่อผู้รับ เก็บแบบไฟล์ส่วนตัว
+- บังคับเก็บเงิน COD ก่อนกดส่งสำเร็จ
+
+**หน้าสาธารณะ (Vue 3)**
+- หน้าแรกบริษัท ชื่อแบรนด์ตั้งค่าได้จุดเดียว (`APP_NAME`)
+- ติดตามพัสดุหลายรหัสพร้อมกัน แชร์ลิงก์ผลได้ แสดงข้อมูลส่วนตัวแบบปิดบางส่วน
+
+| แอปคนขับ | หลักฐานการส่ง | ติดตามพัสดุ |
+| --- | --- | --- |
+| ![แอปคนขับ](docs/images/driver-trip-started.png) | ![หลักฐานการส่ง](docs/images/driver-proof-of-delivery.png) | ![ติดตามพัสดุบนมือถือ](docs/images/public-tracking-mobile.png) |
+
+## ความปลอดภัย
+
+- สิทธิ์ตามบทบาท (admin / staff / driver) — คนขับเข้าถึงได้เฉพาะรอบและพัสดุของตัวเอง ตรวจซ้ำทุก action
+- บันทึกการใช้งาน (audit log) ทุกการกระทำสำคัญ พร้อมค่าก่อน/หลังและ IP โดยปิดบังค่าลับ
+- นโยบายรหัสผ่าน (≥ 8 ตัว มีตัวอักษรและตัวเลข) ล็อกเมื่อใส่ผิดติดกัน และ rate limit ทั้ง login และ API สาธารณะ
+- Security headers (CSP, HSTS เมื่อใช้ HTTPS, X-Frame-Options ฯลฯ) และไม่เปิดเผยเวอร์ชันเซิร์ฟเวอร์
+- บัญชีตัวอย่างถูกสร้างเฉพาะสภาพแวดล้อม `local` / `testing` และไม่มีรหัสผ่านฝังในไฟล์ Docker
+
+รายละเอียด: [ผู้ดูแลระบบและความปลอดภัย](docs/manual/06-administration.md) · [Checklist ก่อนขึ้นระบบจริง](docs/developer/deployment.md#checklist-ก่อนเปิดใช้งาน)
+
+## เริ่มต้นใช้งาน
+
+ต้องมี **Docker + Docker Compose** และ **Node.js 22+**
 
 ```bash
-composer install
-npm install
+git clone https://github.com/yutinfo/tiny-transport.git
+cd tiny-transport
 cp .env.example .env
-php artisan key:generate
 ```
 
-ตั้งค่า `.env` ให้ตรงกับฐานข้อมูลที่ใช้งาน จากนั้น:
-
-```bash
-php artisan migrate
-php artisan db:seed          # local/testing เท่านั้น — สร้างบัญชีและข้อมูลตัวอย่าง
-npm run build                # หรือ npm run dev ระหว่างพัฒนา (Vite dev server + hot reload)
-php artisan serve
-```
-
-เปิดแอปที่ `http://localhost:8000`
-
-> **ความปลอดภัย:** `db:seed` สร้างบัญชีตัวอย่าง (`admin` / `password` ฯลฯ) **เฉพาะเมื่อ `APP_ENV` เป็น `local` หรือ `testing`** — ระบบจริงจะได้แค่ข้อมูลจังหวัด/อำเภอ/ตำบล ให้สร้างผู้ดูแลคนแรกด้วย
->
-> ```bash
-> php artisan user:create-admin <username> --email=you@example.com
-> ```
->
-> คำสั่งจะถามรหัสผ่านแบบซ่อน (อย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข)
-
-## Docker
-
-`docker-compose.yml` ไม่มีรหัสผ่านฝังไว้แล้ว — ต้องตั้งค่าใน `.env` ก่อน (compose จะไม่ยอมเริ่มถ้าขาด) ดูบล็อก Docker ใน `.env.example`:
-
-```dotenv
-APP_KEY=base64:...            # สร้างด้วยคำสั่งด้านล่าง
-DOCKER_DB_PASSWORD=...        # รหัสผ่าน user ของแอป
-DOCKER_DB_ROOT_PASSWORD=...   # รหัสผ่าน root ของ MySQL
-```
+ใส่ค่าในบล็อก Docker ของ `.env` (`APP_KEY`, `DOCKER_DB_PASSWORD`, `DOCKER_DB_ROOT_PASSWORD`) — สร้าง `APP_KEY` ได้ด้วย
 
 ```bash
 docker run --rm php:8.6-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 ```
 
-จากนั้น:
+จากนั้น
 
 ```bash
 npm install && npm run build
 docker compose up -d --build
-docker compose exec app php artisan migrate
-docker compose exec app php artisan db:seed      # dev เท่านั้น
+docker compose exec app php artisan migrate --seed
 ```
 
-เปิดแอปที่ `http://localhost:8000` — MySQL เปิดที่ `127.0.0.1:33306` (เฉพาะเครื่องตัวเอง) และ `APP_DEBUG` ปิดเป็นค่าเริ่มต้น
+เปิด <http://localhost:8000> แล้วเข้าสู่ระบบด้วยบัญชีตัวอย่าง (สร้างเฉพาะ `APP_ENV=local`)
 
-คำสั่งที่ใช้บ่อย:
-
-```bash
-docker compose logs app
-docker compose exec app php artisan test    # ใช้ฐานข้อมูลแยก tiny_transport_testing
-docker compose down
-```
-
-## Frontend Assets
-
-- Sass หลัก: `resources/sass/app.scss` (ธีมแอดมินอยู่ใน `_modern-ui.scss`, driver portal ใน `_driver.scss`, หน้า login ใน `_login.scss`)
-- JS แอดมิน/คนขับ: `resources/js/app.js` (Bootstrap + AdminLTE) — jQuery โหลดเป็น script ปกติจาก `public/plugins/jquery` ก่อนปลั๊กอิน
-- Vue public pages: `resources/js/landing/`, `resources/js/tracking/` — แต่ละหน้าเป็น Vite entry แยกของตัวเอง
-- ปลั๊กอิน AdminLTE ที่ใช้ (DataTables, Select2, SweetAlert2 ฯลฯ) ถูกคัดลอกจาก `node_modules/admin-lte` ไป `public/plugins` ตอน `npm run build` (`scripts/sync-plugins.mjs`)
-
-```bash
-npm run dev      # Vite dev server + hot reload
-npm run build    # sync plugins + build ไป public/build
-```
-
-ห้ามแก้ไฟล์ที่ build แล้ว (`public/build/**`, `public/plugins/**`) โดยตรง ให้แก้ source แล้ว build ใหม่แทน
-
-## Main Web Routes
-
-### Public
-
-| Method | Path | Description |
+| ชื่อผู้ใช้ | รหัสผ่าน | บทบาท |
 | --- | --- | --- |
-| GET | `/` | Landing page (guest); ผู้ใช้ที่ login จะ redirect ไป dashboard ตาม role |
-| GET | `/tracking` | หน้าติดตามพัสดุ รองรับ `?q=CODE1,CODE2` |
-| GET | `/web` | เส้นทางเดิม — 301 redirect ไป `/tracking` (คง query string) |
-| GET/POST | `/login` | หน้าเข้าสู่ระบบและ action login |
-| POST | `/logout` | ออกจากระบบ |
+| `admin` | `password` | แอดมิน |
+| `staff` | `password` | พนักงาน |
+| `driver` | `password` | คนขับ |
 
-### Admin
+> **กฎของโปรเจกต์:** คำสั่ง PHP / artisan / composer ทั้งหมดรันในคอนเทนเนอร์ (`docker compose exec app …`) ส่วน `npm` รันบนเครื่อง host
+> ห้ามแก้ไฟล์ที่ build แล้วใน `public/build/` และ `public/plugins/` — แก้ใน `resources/` แล้ว `npm run build`
 
-| Method | Path | Description |
+นำขึ้นระบบจริง ดู [การติดตั้งและนำขึ้นระบบจริง](docs/developer/deployment.md)
+
+## การทดสอบ
+
+| ชุด | คำสั่ง | สิ่งที่ตรวจ |
 | --- | --- | --- |
-| GET | `/admin/dashboard` | Dashboard และสถิติการจัดส่ง |
-| GET/POST | `/admin/orders` | รายการออเดอร์และสร้างออเดอร์ |
-| GET | `/admin/orders/{order}/labels` | พิมพ์ label ของออเดอร์ |
-| DELETE | `/admin/order-receive/{id}` | ลบรายการรับพัสดุ |
-| GET/POST | `/admin/contacts` | จัดการข้อมูลผู้ติดต่อ |
-| GET/POST | `/admin/users` | จัดการผู้ใช้งาน เฉพาะ admin |
-| GET | `/admin/audit-logs` | บันทึกการใช้งาน (audit log) เฉพาะ admin |
-| GET/POST | `/admin/orders/import` | นำเข้าผู้รับจาก CSV (+ `/import/template` ไฟล์ตัวอย่าง) |
-| GET | `/admin/trip-items/{tripItem}/proof/{photo\|signature}` | ดูไฟล์หลักฐานการส่ง |
-| GET | `/admin/drivers` | รายการคนขับรถ (admin, staff) |
-| GET/POST | `/admin/drivers/create`, `/admin/drivers` | สร้างคนขับ + ผูกบัญชี login (admin) |
-| GET/PUT/DELETE | `/admin/drivers/{driver}` | ดู/แก้ไข/ลบคนขับ (ดู: admin+staff, แก้/ลบ: admin) |
-| POST | `/admin/drivers/{driver}/toggle-status` | เปิด/ปิดใช้งานคนขับ + ซิงก์บัญชี login (admin) |
-| POST | `/admin/drivers/{driver}/reset-password` | รีเซ็ตรหัสผ่านบัญชีคนขับ (admin) |
-| GET | `/admin/api/drivers/availability` | สถานะ ว่าง/ไม่ว่าง ของคนขับตามวันที่ (admin, staff) |
-| GET/POST | `/admin/trips` | รายการและสร้างรอบจัดส่ง |
-| GET | `/admin/trips/export/csv` | Export รายการรอบจัดส่ง |
-| GET/POST | `/admin/trips/{trip}` | ดูและบันทึกข้อมูลรอบจัดส่ง |
-| GET | `/admin/trips/{trip}/assign` | เลือกพัสดุเข้ารอบจัดส่ง |
-| POST | `/admin/trips/{trip}/assign-items` | เพิ่มพัสดุเข้ารอบจัดส่ง |
-| POST | `/admin/trips/{trip}/assign-status` | เปลี่ยนสถานะรอบเป็น assigned |
-| POST | `/admin/trips/{trip}/start` | เริ่มรอบจัดส่ง |
-| POST | `/admin/trips/{trip}/complete` | ปิดรอบจัดส่ง |
-| POST | `/admin/trips/{trip}/cancel` | ยกเลิกรอบจัดส่ง |
-| GET | `/admin/trips/{trip}/driver` | Driver View |
-| GET | `/admin/trips/{trip}/labels` | พิมพ์ label ของพัสดุในรอบ |
-| POST | `/admin/trips/{trip}/costs` | บันทึกต้นทุนรอบจัดส่ง |
-| GET | `/admin/trips/{trip}/items/export/csv` | Export พัสดุในรอบ |
-| GET | `/admin/trips/{trip}/cod/export/csv` | Export สรุป COD |
-| POST | `/admin/trip-items/{tripItem}/delivery-status` | อัปเดตสถานะจัดส่ง |
-| POST | `/admin/trip-items/{tripItem}/payment-status` | อัปเดตสถานะชำระเงิน |
-| GET | `/admin/parcels/search` | ค้นหาพัสดุ |
-| GET | `/admin/parcels/code/{parcelCode}` | เปิดหน้าติดตามจากรหัสพัสดุ |
-| GET | `/admin/parcels/{orderReceive}/tracking` | ไทม์ไลน์ติดตามพัสดุ |
-| POST | `/admin/parcels/{orderReceive}/notifications` | บันทึกประวัติแจ้งเตือนลูกค้า |
+| PHPUnit | `docker compose exec app php artisan test` | feature, สิทธิ์การเข้าถึง, validation, ความปลอดภัย |
+| Playwright E2E | `npm run test:e2e` | คลิกจริงในเบราว์เซอร์ครบวงจร ตั้งแต่นำเข้าออเดอร์ถึงปิดรอบ ทั้งฝั่งแอดมินและคนขับ |
+| ภาพในคู่มือ | `npm run test:e2e:docs` | รันชุด E2E และอัปเดตภาพหน้าจอใน `docs/images/` |
 
-ตารางหลักของแอดมิน (ออเดอร์, รอบจัดส่ง, เลือกพัสดุเข้ารอบ, พัสดุในรอบ, ค้นหาพัสดุ) มี endpoint คู่กันรูปแบบ `GET .../data` สำหรับ DataTables server-side
+ชุด E2E ใช้เซิร์ฟเวอร์และฐานข้อมูลแยก (`docker compose --profile e2e up -d app-e2e`) จึงไม่กระทบข้อมูลพัฒนา — รายละเอียดใน [การทดสอบ](docs/developer/testing.md)
 
-### Driver Portal
+## เอกสาร
 
-| Method | Path | Description |
-| --- | --- | --- |
-| GET | `/driver` | หน้ารายการรอบขนส่งของคนขับ |
-| GET | `/driver/trips/{trip}` | หน้ารายละเอียดรอบขนส่ง mobile สำหรับคนขับ |
-| POST | `/driver/trips/{trip}/start` | คนขับเริ่มรอบขนส่งที่ได้รับมอบหมาย |
-| POST | `/driver/trips/{trip}/submit` | คนขับส่งยอดและเปลี่ยนรอบเป็นรอตรวจสอบ |
-| POST | `/driver/trip-items/{tripItem}/delivery-status` | คนขับอัปเดตสถานะจัดส่งพัสดุของตนเอง |
-| POST | `/driver/trip-items/{tripItem}/payment-status` | คนขับบันทึกยอดเก็บเงิน COD ของตนเอง |
-| POST | `/driver/trip-items/{tripItem}/proof` | คนขับบันทึกหลักฐานการส่ง (รูป/ลายเซ็น/ชื่อผู้รับ) |
-| GET | `/driver/trip-items/{tripItem}/proof/{photo\|signature}` | ดูไฟล์หลักฐานของรอบตนเอง |
+| | |
+| --- | --- |
+| 📘 [คู่มือผู้ใช้](docs/README.md) | 7 บท พร้อมภาพหน้าจอ: เริ่มต้น · ออเดอร์ · รอบจัดส่ง · แอปคนขับ · ติดตามพัสดุ · ผู้ดูแลระบบ · คำถามที่พบบ่อย |
+| 🚀 [Deployment](docs/developer/deployment.md) | ติดตั้ง ตั้งค่าความปลอดภัย สำรองข้อมูล อัปเกรด |
+| 🧪 [Testing](docs/developer/testing.md) | PHPUnit, Playwright และการเขียนเทสต์ใหม่ |
+| 📚 [Technical reference](docs/developer/reference.md) | Routes, API, สถานะรอบ/พัสดุ, โครงสร้างฐานข้อมูล |
 
-Role `driver` ใช้สำหรับบัญชีคนขับรถ หลังเข้าสู่ระบบจะถูกส่งไปที่ `/driver` และเห็นเฉพาะรอบขนส่งที่ `trips.driver_user_id` ตรงกับบัญชีของตนเอง
+## เทคโนโลยี
 
-## API Routes
+| ส่วน | ใช้ |
+| --- | --- |
+| Backend | Laravel 13, PHP 8.6, Laravel Sanctum 4 |
+| Database | MySQL 8.4 LTS |
+| หน้าแอดมิน / คนขับ | Blade, AdminLTE 3.2, Bootstrap 4.6, jQuery 3.8, DataTables (server-side) |
+| หน้าสาธารณะ | Vue 3.5 (Vite entry แยกต่อหน้า) |
+| Build | Vite 8, Sass |
+| Testing | PHPUnit, Playwright |
+| Runtime | Docker Compose (PHP 8.6 + Apache, MySQL 8.4) |
 
-API สาธารณะ (ไม่ต้อง auth):
-
-| Method | Path | Description |
-| --- | --- | --- |
-| GET | `/api/track?codes[]=...` | สถานะ + ไทม์ไลน์พัสดุตามรหัส (สูงสุด 10 รหัสต่อครั้ง) |
-| GET | `/api/province` | รายการจังหวัด |
-| GET | `/api/province/{id}` | รายละเอียดจังหวัด |
-| GET | `/api/amphure` | รายการอำเภอ |
-| GET | `/api/amphure/{id}` | รายละเอียดอำเภอ |
-| GET | `/api/district` | รายการตำบล |
-| GET | `/api/district/{id}` | รายละเอียดตำบล |
-
-`/api/track` จำกัด 30 ครั้ง/นาที/IP และคืนเฉพาะข้อมูลที่จำเป็น (ชื่อผู้รับถูกปิดบังบางส่วน, ที่อยู่แสดงแค่อำเภอ/จังหวัด)
-
-API ต่อไปนี้อยู่หลัง `auth:sanctum` และใช้ได้เฉพาะ role `admin`/`staff` (token ของคนขับได้ 403):
-
-| Method | Path | Description |
-| --- | --- | --- |
-| GET | `/api/order` | รายการออเดอร์ |
-| GET | `/api/contacts/suggest` | แนะนำข้อมูลผู้ติดต่อ |
-| GET | `/api/contacts/search` | ค้นหาข้อมูลผู้ติดต่อ |
-| GET | `/api/trips` | รายการรอบจัดส่ง |
-| GET | `/api/trips/{trip}` | รายละเอียดรอบจัดส่ง |
-| GET | `/api/trips/{trip}/items` | พัสดุในรอบจัดส่ง |
-| POST | `/api/trip-items/{tripItem}/delivery-status` | อัปเดตสถานะจัดส่ง |
-| POST | `/api/trip-items/{tripItem}/payment-status` | อัปเดตสถานะชำระเงิน COD |
-| GET | `/api/parcels/{parcelCode}` | รายละเอียดและ timeline ของพัสดุ |
-
-## Trip Statuses
-
-รอบจัดส่งรองรับสถานะ:
+## โครงสร้างโปรเจกต์
 
 ```text
-draft -> assigned -> in_transit -> pending_verification -> completed
-cancelled
+app/                 Controllers, Models, Services, Listeners
+database/            Migrations และ Seeders
+resources/views/     Blade: admin/, driver/, auth/
+resources/js/        app.js (แอดมิน/คนขับ), landing/ และ tracking/ (Vue)
+routes/              web.php, admin.php, driver.php, api.php
+tests/               PHPUnit
+e2e/                 Playwright (tests/, helpers.js, global-setup.js)
+docs/                คู่มือผู้ใช้ เอกสารนักพัฒนา และภาพหน้าจอ
+docker/              Apache, MySQL init, entrypoint
 ```
-
-สถานะพัสดุในรอบจัดส่ง:
-
-```text
-waiting, picked_up, in_transit, delivered, failed, returned
-```
-
-สถานะการชำระเงิน:
-
-```text
-waiting, paid, unpaid, waived
-```
-
-## Database Notes
-
-- Seeder หลักรัน `LocationSeeder`, `UserSeeder`, `DriverSeeder` และ `SampleDataSeeder` (`DriverSeeder` สร้างคนขับตัวอย่าง 3 คน — ผูกบัญชี 2 / ไม่มีบัญชี 1)
-- ตารางรอบจัดส่งประกอบด้วย `trips`, `trip_items`, `trip_costs`, `parcel_status_logs`, และ `parcel_notifications`
-- ตาราง `drivers` เป็น master data ของคนขับรถ (มี `code` รูปแบบ `DRV-0001`, `mobile` unique, `user_id` unique → `users`); `trips` เพิ่มคอลัมน์ `driver_id` (FK → `drivers`) โดยยังคงคอลัมน์ snapshot เดิม (`driver_name`, `driver_mobile`, `car_id`, `area_name`, `driver_user_id`) ไว้ครบ
-- Backfill ข้อมูลคนขับเดิม: `php artisan drivers:backfill` (idempotent, มี `--dry-run`) สร้างแถว `drivers` ให้ทุก user role `driver` และเติม `trips.driver_id` จาก `driver_user_id`
-- `order_receives` รองรับทั้ง `parcel_price` และชื่อเดิม `parcel_pice`; model จะ sync ค่าระหว่างสอง field เพื่อรองรับโค้ดเก่าและโค้ดใหม่
-- Migration ล่าสุดมี index เพิ่มเติมสำหรับ `order_receives` และ `trips` (`driver_id, trip_date`) เพื่อช่วยงานค้นหาและ dashboard
-
-## Security
-
-- Security headers ทุก response (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP แบบไม่บล็อกสคริปต์, HSTS เมื่อเป็น HTTPS) และ Apache ไม่เปิดเผยเวอร์ชัน
-- Rate limit: login 20 ครั้ง/นาที/IP (+ ล็อกตามชื่อผู้ใช้), `/api/track` 30 ครั้ง/นาที/IP
-- นโยบายรหัสผ่าน: อย่างน้อย 8 ตัว มีตัวอักษรและตัวเลข (ผู้ใช้และคนขับ)
-- บัญชีที่ถูกปิดใช้งานจะถูกออกจากระบบในคำขอถัดไป; เปลี่ยนรหัสผ่านแล้ว session อื่นหมดอายุ
-- CORS จำกัดที่ `CORS_ALLOWED_ORIGINS` (ค่าเริ่มต้น = `APP_URL`), Sanctum token หมดอายุตาม `SANCTUM_TOKEN_EXPIRATION` (นาที)
-- ตารางข้อมูลจำกัด 200 แถวต่อหน้า, CSV export กันสูตร, ข้อความในฟอร์มถูก escape ก่อนแสดง
-- ตั้ง `SESSION_SECURE_COOKIE=true` เมื่อใช้งานผ่าน HTTPS
-
-## Testing & Validation
-
-```bash
-# ใน Docker
-docker compose exec app php artisan test
-docker compose exec app php artisan route:list
-
-# Assets (บน host)
-npm run build
-```
-
-ถ้าเปลี่ยน migration หรือ seed ให้ทดสอบ lifecycle ฐานข้อมูลที่เกี่ยวข้อง เช่น `php artisan migrate:fresh --seed` หรือคำสั่ง Docker เทียบเท่า
 
 ## License
 

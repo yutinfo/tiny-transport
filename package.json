@@ -3,9 +3,12 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "node scripts/sync-plugins.mjs && vite build"
+        "build": "node scripts/sync-plugins.mjs && vite build",
+        "test:e2e": "playwright test",
+        "test:e2e:docs": "node e2e/run-docs.js"
     },
     "devDependencies": {
+        "@playwright/test": "^1.65.2",
         "@vitejs/plugin-vue": "^6.1.1",
         "admin-lte": "^3.2.0",
         "bootstrap": "^4.6.2",

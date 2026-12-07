@@ -12,3 +12,6 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+/e2e/report
+/e2e/results
+/e2e/.state

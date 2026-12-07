@@ -32,8 +32,8 @@
                         <label for="user_status">สถานะการเข้าใช้ระบบ</label>
                        <select name="status" id="user_status" class="form-control">
                         <option value="">-- เลือก --</option>
-                           <option @isset($data->status) {{$data->status=='active'?'selected':''}} @endif value="active">อนุญาต</option>
-                           <option @isset($data->status) {{$data->status=='inactive'?'selected':''}} @endif value="inactive">ยกเลิก</option>
+                           <option @selected(old('status', $data->status ?? '') === 'active') value="active">อนุญาต</option>
+                           <option @selected(old('status', $data->status ?? '') === 'inactive') value="inactive">ยกเลิก</option>
 
                        </select>
                     </div>

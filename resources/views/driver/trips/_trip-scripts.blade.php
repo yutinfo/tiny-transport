@@ -56,7 +56,14 @@ document.addEventListener('DOMContentLoaded', function () {
             return false;
         }
 
-        qrModal.one('hidden.bs.modal', () => requestAnimationFrame(() => revealCard(card))).modal('hide');
+        qrModal.one('hidden.bs.modal', () => requestAnimationFrame(() => revealCard(card)));
+        // Bootstrap ignores hide() while the modal is still animating open
+        // (a fast scan or typed code), so wait for it to finish first.
+        if (qrModal.data('bs.modal')?._isTransitioning) {
+            qrModal.one('shown.bs.modal', () => qrModal.modal('hide'));
+        } else {
+            qrModal.modal('hide');
+        }
         return true;
     }
 

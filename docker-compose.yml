@@ -38,6 +38,40 @@ services:
       mysql:
         condition: service_healthy
 
+  # End-to-end test server: same code, its own database (tiny_transport_e2e),
+  # reset by the Playwright suite. Start with: docker compose --profile e2e up -d
+  app-e2e:
+    build:
+      context: .
+    profiles: ["e2e"]
+    ports:
+      - "127.0.0.1:8001:80"
+    environment:
+      APP_NAME: "Tiny Transport"
+      APP_ENV: local
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env - see the Docker block in .env.example}
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8001
+      LOG_CHANNEL: daily
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: tiny_transport_e2e
+      DB_USERNAME: tatransport
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      CACHE_DRIVER: array
+      FILESYSTEM_DISK: local
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: file
+      SESSION_COOKIE: tiny_transport_e2e_session
+    volumes:
+      - .:/var/www/html
+      - /var/www/html/vendor
+      - /var/www/html/node_modules
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   mysql:
     image: mysql:8.4
     ports:

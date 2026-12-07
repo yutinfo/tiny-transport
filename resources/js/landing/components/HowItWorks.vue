@@ -152,13 +152,30 @@ onUnmounted(() => {
     margin: 0 auto;
   }
   .connector { display: none; }
+  /* Vertical rail behind the circles replaces the horizontal connector. */
+  .stepper::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    bottom: 28px;
+    left: 27px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--gradient);
+    opacity: .35;
+  }
   .step {
     display: grid;
     grid-template-columns: 56px 1fr;
-    gap: 18px;
+    column-gap: 18px;
     text-align: left;
     align-items: start;
   }
+  /* Circle spans both rows; title and detail share the text column. */
+  .circle { grid-row: 1 / span 2; }
+  .step h3,
+  .step p { grid-column: 2; }
   .step h3 { margin-top: 6px; }
+  .step p { margin-top: 4px; }
 }
 </style>

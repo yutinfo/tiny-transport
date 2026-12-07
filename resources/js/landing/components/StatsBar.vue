@@ -72,7 +72,9 @@ onUnmounted(() => {
 <style scoped>
 .stats {
   position: relative;
-  background: linear-gradient(180deg, var(--navy-900) 0%, var(--surface) 100%);
+  /* Hard split so the card straddles the dark hero and the light page
+     (a soft gradient here left a muddy grey band). */
+  background: linear-gradient(180deg, var(--navy-900) 0 50%, var(--surface) 50% 100%);
   padding: 8px 24px 56px;
 }
 .stats-inner {

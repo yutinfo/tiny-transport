@@ -23,6 +23,16 @@ const services = [
     desc: 'พิมพ์ลาเบลพร้อม QR สแกนเช็กสถานะได้ทันที',
     icon: 'qr',
   },
+  {
+    title: 'หลักฐานการส่ง',
+    desc: 'ถ่ายรูปและเก็บลายเซ็นผู้รับทุกชิ้น ตรวจย้อนหลังได้เมื่อมีข้อสงสัย',
+    icon: 'proof',
+  },
+  {
+    title: 'แอปคนขับบนมือถือ',
+    desc: 'สแกน QR หาพัสดุ เก็บเงิน และปิดรอบได้ในแอปเดียว ไม่ต้องติดตั้ง',
+    icon: 'phone',
+  },
 ]
 </script>
 
@@ -60,6 +70,16 @@ const services = [
                 <circle cx="12" cy="12" r="4.5" />
                 <circle cx="12" cy="12" r="1" fill="currentColor" />
                 <path d="M12 12l5-5" />
+              </template>
+              <template v-else-if="s.icon === 'proof'">
+                <path d="M4 8.5h3l1.6-2.5h6.8L17 8.5h3v10H4z" />
+                <circle cx="12" cy="13" r="3" />
+                <path d="M10.6 13l1 1 1.9-2" />
+              </template>
+              <template v-else-if="s.icon === 'phone'">
+                <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" />
+                <path d="M10.5 18.5h3" />
+                <path d="M9.5 7.5h5v5h-5z" />
               </template>
               <template v-else>
                 <rect x="3.5" y="3.5" width="7" height="7" rx="1" />
@@ -99,14 +119,14 @@ const services = [
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
 }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 20px;
-  padding: 32px;
+  padding: 30px 28px;
   box-shadow: var(--shadow-card);
   transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease,
               opacity .7s cubic-bezier(.16,1,.3,1);
@@ -142,6 +162,9 @@ const services = [
   font-size: .97rem;
   line-height: 1.65;
   color: var(--ink-500);
+}
+@media (max-width: 960px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }

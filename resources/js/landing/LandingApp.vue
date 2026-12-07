@@ -43,6 +43,9 @@ import SiteFooter from './components/SiteFooter.vue'
   --font-display: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
 }
 
+/* Keep in-page anchors (#services, #how, …) clear of the fixed nav bar. */
+html { scroll-padding-top: 80px; }
+
 .landing {
   background: var(--surface);
   overflow-x: clip;

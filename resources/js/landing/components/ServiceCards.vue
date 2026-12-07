@@ -100,7 +100,7 @@ const services = [
 <style scoped>
 .services {
   background: var(--surface);
-  padding: 72px 24px 80px;
+  padding: 96px 24px 88px;
 }
 .services-inner {
   max-width: 1080px;

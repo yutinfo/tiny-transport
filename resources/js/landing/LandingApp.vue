@@ -1,7 +1,6 @@
 <script setup>
 import NavBar from './components/NavBar.vue'
 import HeroSection from './components/HeroSection.vue'
-import StatsBar from './components/StatsBar.vue'
 import ServiceCards from './components/ServiceCards.vue'
 import HowItWorks from './components/HowItWorks.vue'
 import TrackingCta from './components/TrackingCta.vue'
@@ -14,7 +13,6 @@ import SiteFooter from './components/SiteFooter.vue'
     <NavBar />
     <main>
       <HeroSection />
-      <StatsBar />
       <ServiceCards />
       <HowItWorks />
       <TrackingCta />

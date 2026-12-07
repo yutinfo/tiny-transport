@@ -153,6 +153,17 @@ onUnmounted(() => {
   overflow: hidden;
   isolation: isolate;
 }
+/* Thin glowing rule where the dark hero meets the light page below. */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, rgba(34, 211, 238, .55) 50%, transparent);
+}
 
 /* ---- Background layers ---- */
 .bg { position: absolute; inset: 0; z-index: 0; }
@@ -472,7 +483,10 @@ onUnmounted(() => {
 }
 @media (max-width: 860px) {
   .hero-visual { display: none; }
-  .hero-inner { padding-top: 112px; min-height: auto; }
+  .hero { min-height: auto; }
+  /* The compact mobile hero leaves no free space: the floating dots would sit on the text and buttons. */
+  .dots { display: none; }
+  .hero-inner { padding-top: 112px; padding-bottom: 72px; min-height: auto; }
 }
 @media (max-width: 520px) {
   .track { flex-direction: column; border-radius: 20px; padding: 10px; }

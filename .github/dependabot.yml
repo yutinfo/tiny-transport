@@ -1,0 +1,43 @@
+# Weekly dependency update PRs. Major versions of the admin UI stack
+# (AdminLTE 4 / Bootstrap 5 / jQuery 4) need a UI rewrite, so they are ignored
+# here and handled as a planned upgrade instead.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Bangkok
+    open-pull-requests-limit: 5
+    groups:
+      composer-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Bangkok
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: admin-lte
+        update-types: [version-update:semver-major]
+      - dependency-name: bootstrap
+        update-types: [version-update:semver-major]
+      - dependency-name: jquery
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Bangkok
+    groups:
+      github-actions:
+        patterns: ["*"]

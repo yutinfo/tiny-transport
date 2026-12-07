@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
 
 class UserUpdateRequest extends FormRequest
@@ -34,7 +35,7 @@ class UserUpdateRequest extends FormRequest
         ];
 
         if(request()->password!=null){
-            $rule['password'] = 'required|min:6';
+            $rule['password'] = ['required', Password::defaults()];
         }
         return $rule;
 

@@ -25,7 +25,7 @@ class DriverRoleFeatureTest extends TestCase
         $this->actingAs($admin)
             ->post('/admin/users/store', [
                 'username' => 'driver-one',
-                'password' => 'password',
+                'password' => 'driver1234',
                 'name' => 'Driver',
                 'last_name' => 'One',
                 'email' => 'driver-one@example.com',

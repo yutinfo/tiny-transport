@@ -57,5 +57,18 @@ class RouteServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
+
+        // Public, unauthenticated tracking lookup (up to 10 codes per call):
+        // keep it tight so parcel codes cannot be enumerated in bulk.
+        RateLimiter::for('public-track', function (Request $request) {
+            return Limit::perMinute(30)->by($request->ip());
+        });
+
+        // Per-IP cap on login POSTs, on top of LoginController's per
+        // username+IP lockout, to slow credential stuffing / password spraying
+        // that rotates usernames.
+        RateLimiter::for('login', function (Request $request) {
+            return Limit::perMinute(20)->by($request->ip());
+        });
     }
 }

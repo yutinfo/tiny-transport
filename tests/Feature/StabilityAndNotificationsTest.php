@@ -28,6 +28,7 @@ class StabilityAndNotificationsTest extends TestCase
             'username' => 'admin_test',
             'password' => bcrypt('password'),
             'role_name' => 'admin',
+            'status' => 'active',
         ]);
     }
 

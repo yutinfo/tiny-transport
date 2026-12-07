@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -74,7 +75,10 @@ class User extends Authenticatable
 
     public function setPasswordAttribute($value)
     {
-        $this->attributes['password'] = bcrypt($value);
+        // Laravel 11+ rehashes passwords on login (when the cost factor
+        // changes) by assigning an already-hashed value. Hashing it again
+        // would lock the user out, so only hash plain-text input.
+        $this->attributes['password'] = Hash::isHashed($value) ? $value : Hash::make($value);
     }
 
     public function assignedTrips()

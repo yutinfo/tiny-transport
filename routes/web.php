@@ -33,7 +33,9 @@ Route::get('/web', function (Illuminate\Http\Request $request) {
 });
 
 Route::get('/login', [App\Http\Controllers\LoginController::class, 'show'])->name('login.show');
-Route::post('/login', [App\Http\Controllers\LoginController::class, 'login'])->name('login.login');
+Route::post('/login', [App\Http\Controllers\LoginController::class, 'login'])
+    ->middleware('throttle:login')
+    ->name('login.login');
 Route::post('/logout', [App\Http\Controllers\LogoutController::class, 'perform'])->name('login.logout');
 
 

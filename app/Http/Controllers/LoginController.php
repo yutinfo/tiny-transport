@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\LoginRequest;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Lockout;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -23,6 +26,9 @@ class LoginController extends Controller
         $credentials = $request->getCredentials();
         if(!Auth::validate($credentials)):
             RateLimiter::hit($this->throttleKey($request));
+            // Auth::validate() fires no auth events; dispatch Failed so the
+            // audit log records the attempt (never the password).
+            event(new Failed('web', Auth::getProvider()->retrieveByCredentials($credentials), Arr::except($credentials, ['password'])));
 
             return redirect()->to('/login')
                 ->withErrors(trans('auth.failed'));
@@ -31,6 +37,7 @@ class LoginController extends Controller
         $user = Auth::getProvider()->retrieveByCredentials($credentials);
         if($user->status !== 'active'){
             RateLimiter::hit($this->throttleKey($request));
+            event(new Failed('web', $user, Arr::except($credentials, ['password'])));
 
             return redirect()->to('/login')
             ->withErrors(trans('auth.failed'));
@@ -62,6 +69,8 @@ class LoginController extends Controller
         if (! RateLimiter::tooManyAttempts($this->throttleKey($request), 5)) {
             return;
         }
+
+        event(new Lockout($request));
 
         $seconds = RateLimiter::availableIn($this->throttleKey($request));
 

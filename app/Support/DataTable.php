@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 
 class DataTable
 {
+    public const MAX_PAGE_SIZE = 200;
+
     /**
      * Build a DataTables server-side response from an Eloquent base query.
      *
@@ -48,12 +50,13 @@ class DataTable
             $query->orderByDesc($base->getModel()->getQualifiedKeyName());
         }
 
-        // Paging — cap the page size to guard against abuse.
+        // Paging — always cap the page size to guard against abuse. DataTables
+        // sends length=-1 for "All"; that must not bypass the cap and load
+        // every matching row.
         $start = max(0, (int) $request->input('start', 0));
         $length = (int) $request->input('length', 20);
-        if ($length > 0) {
-            $query->skip($start)->take(min($length, 200));
-        }
+        $length = $length > 0 ? min($length, self::MAX_PAGE_SIZE) : self::MAX_PAGE_SIZE;
+        $query->skip($start)->take($length);
 
         $data = $query->get()->map($rowMapper)->all();
 

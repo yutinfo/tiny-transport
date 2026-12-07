@@ -6,15 +6,15 @@ Guidance for **Claude Code** working in the Tiny Transport repository.
 - **Tiny Transport** — small transport & parcel-management system: orders,
   contacts, delivery trips, driver management + driver portal, COD/cost
   tracking, parcel labels/QR/tracking, CSV exports, and public-facing pages
-  (parcel tracking at `/web`, company landing at `/`).
+  (parcel tracking at `/tracking`, company landing at `/`).
 - **Stack:** Laravel 13 on PHP 8.6, Laravel Sanctum 4, Blade + AdminLTE 3.2 /
   Bootstrap 4.6 / jQuery 3.8 for admin/driver screens, **Vue 3 SPAs for public
   pages** (separate Vite entries), Vite 8 (Sass), MySQL 8.4.
 - **Runs on Docker Compose:** `app` (PHP 8.6 + Apache, http://localhost:8000) and
   `mysql` (8.4, `127.0.0.1:33306`). Secrets (`APP_KEY`, `DOCKER_DB_*`) come from
   `.env`. Seeded login (local/testing only): `admin` / `password`.
-- **Note:** the `laravel9` skill predates the Laravel 13 / Vite upgrade — where it
-  disagrees with the code (Mix, `$routeMiddleware`, `$dates`), the code wins.
+- **Note:** the `laravel9` skill keeps its old name but describes Laravel 13 /
+  Vite. If it ever disagrees with the code, the code wins.
 
 ## Golden rules
 1. **All PHP runs inside Docker.** Never host `php` / `php artisan` / `composer`.

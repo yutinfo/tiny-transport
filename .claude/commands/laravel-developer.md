@@ -1,5 +1,5 @@
 ---
-description: Implement a Laravel 9 change in Tiny Transport — fix a bug/error, add a feature, or work a planned task. Branches only when the work is driven by a tasks/ plan or the user asks; plain fixes stay on the current branch.
+description: Implement a Laravel change in Tiny Transport — fix a bug/error, add a feature, or work a planned task. Branches only when the work is driven by a tasks/ plan or the user asks; plain fixes stay on the current branch.
 argument-hint: "[a bug/error to fix | a change to make | path to a tasks/<plan>.md]"
 ---
 

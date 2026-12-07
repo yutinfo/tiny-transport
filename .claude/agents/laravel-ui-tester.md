@@ -41,7 +41,7 @@ code — you are a tester. You report what you observed and a clear PASS/FAIL.
    expected observable outcome (a row created, a status changed, a label
    rendered, a forbidden user blocked).
 2. **Log in as the right user.** Admin/staff for `/admin/*`; a **driver** account
-   for `/driver/*`. **Public pages (`/`, `/web`) are tested as a GUEST — no
+   for `/driver/*`. **Public pages (`/`, `/tracking`) are tested as a GUEST — no
    login**; also verify they stay reachable logged-out and that `/` redirects
    logged-in users to their dashboard. For access-control checks, test the
    forbidden direction too (driver must be blocked from admin URLs).

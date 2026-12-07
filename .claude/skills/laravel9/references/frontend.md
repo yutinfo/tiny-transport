@@ -1,14 +1,14 @@
 # Frontend — Blade, AdminLTE 3 / Bootstrap 4, Sass, assets
 
 > **Scope:** admin + driver + login screens. **Public-facing Vue 3 pages**
-> (`/web` tracking, the `/` landing) follow a different pattern — see
+> (`/tracking`, the `/` landing) follow a different pattern — see
 > `vue-public.md`. Never load AdminLTE/jQuery on those, never Vue on these.
 
 ## Stack reality
 - Blade templates under `resources/views/`. Admin screens: `resources/views/admin/`.
   Driver screens: `resources/views/driver/` (mobile-first, **not** the admin
   sidebar shell). Login/auth views are separate.
-- UI kit: **AdminLTE 3.1 + Bootstrap 4.6 + jQuery 3.6 + Font Awesome 4**. This is
+- UI kit: **AdminLTE 3.2 + Bootstrap 4.6 + jQuery 3.8 + Font Awesome 5 (fontawesome-free)**. This is
   Bootstrap **4**, not 5 — use `data-toggle`/`data-target` (not `data-bs-*`),
   `.form-group`, `.ml-2`/`.mr-2` spacing utilities, etc.
 
@@ -36,14 +36,19 @@
 - Preserve existing jQuery behavior unless the task explicitly changes it. The
   pages wire up via `public/js/app.js` (built from `resources/js`).
 
-## Asset pipeline (Laravel Mix 6 / Webpack 5) — runs on the HOST
+## Asset pipeline (Vite 8 + laravel-vite-plugin) — runs on the HOST
 ```bash
 npm install        # once
-npm run dev        # build for local
-npm run watch      # rebuild on change while developing
-npm run prod        # production build (minified, versioned)
+npm run dev        # Vite dev server with hot reload
+npm run build      # sync AdminLTE plugins + production build to public/build
 ```
-- **Never hand-edit** `public/css/app.css`, `public/js/app.js`, or
-  `public/mix-manifest.json`. They are generated — edit source and rebuild.
-- Blade references hashed assets via `mix('/css/app.css')`; the manifest maps
-  the hash, so always rebuild after changing source rather than patching output.
+- Entries (`vite.config.js`): `resources/sass/app.scss`, `resources/js/app.js`
+  (admin/driver), `resources/js/tracking/app.js`, `resources/js/landing/app.js`.
+- jQuery and AdminLTE plugins (DataTables, Select2, SweetAlert2, Font Awesome…)
+  load as plain `<script>`/`<link>` from `public/plugins/*`, which
+  `scripts/sync-plugins.mjs` copies from `node_modules` during `npm run build`.
+  The `jquery` import inside Vite bundles is aliased to that global copy.
+- **Never hand-edit** `public/build/**` or `public/plugins/**`. They are
+  generated (and `public/build` is committed) — edit source and rebuild.
+- Blade loads assets with `@vite('resources/...')`; the manifest maps the
+  hashed file names, so always rebuild after changing source.

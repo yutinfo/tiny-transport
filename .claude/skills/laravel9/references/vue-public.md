@@ -1,19 +1,19 @@
 # Vue 3 public pages — standalone SPA pattern
 
-For **public-facing** pages only (`/web` tracking, the `/` landing). Admin and
+For **public-facing** pages only (`/tracking`, the `/` landing). Admin and
 driver screens stay Blade + AdminLTE — see `frontend.md`. Never mix the two:
 no AdminLTE/Bootstrap/jQuery on a Vue public page, no Vue on an admin screen.
 
-## The pattern (reference implementation: `/web`)
+## The pattern (reference implementation: `/tracking`)
 
-Each public page = **standalone Blade shell + separate Mix entry**:
+Each public page = **standalone Blade shell + separate Vite entry**:
 
-| Piece | `/web` example | Rule |
+| Piece | `/tracking` example | Rule |
 |---|---|---|
-| Blade shell | `resources/views/web/tracking.blade.php` | Own `<head>` (SEO meta, OG tags, Google Fonts preconnect), a single mount `<div>`, one `<script src="/js/<entry>.js">`. No app layout, no `@extends`. |
-| Vue entry | `resources/js/web/app.js` | `createApp(X).mount('#...')` — nothing else. |
-| Components | `resources/js/web/TrackingApp.vue` | Composition API + `<script setup>`. Styles live in `<style scoped>` inside the SFC — no global Sass for these pages. |
-| Mix entry | `webpack.mix.js` → `mix.js('resources/js/<area>/app.js', 'public/js/<area>.js').vue({ version: 3 });` | One line per page area. |
+| Blade shell | `resources/views/tracking/index.blade.php` | Own `<head>` (SEO meta, OG tags, Google Fonts preconnect), a single mount `<div>`, one `@vite('resources/js/<area>/app.js')`. No app layout, no `@extends`. |
+| Vue entry | `resources/js/tracking/app.js` | `createApp(X).mount('#...')` — nothing else. |
+| Components | `resources/js/tracking/TrackingApp.vue` | Composition API + `<script setup>`. Styles live in `<style scoped>` inside the SFC — no global Sass for these pages. |
+| Vite entry | `vite.config.js` → add `'resources/js/<area>/app.js'` to the `laravel({ input: [...] })` list | One line per page area. |
 | Route | `routes/web.php` | Public = no auth middleware. Keep the closure thin: `view(...)` only. |
 
 - Vue 3 + `@vue/compiler-sfc` are **already installed** — do not re-add or bump.
@@ -45,10 +45,10 @@ test must prove `config(['app.name' => 'X'])` changes the response.
 ## Build & verify (host npm — same as all assets)
 
 ```bash
-npm run dev          # rebuild after editing resources/js/<area>/
+npm run build        # rebuild after editing resources/js/<area>/ (npm run dev = hot reload)
 ```
-- `public/js/web.js`, `public/js/landing.js` are **generated** — never
-  hand-edit, but they ARE committed (repo convention for `public/` builds).
+- `public/build/**` is **generated** — never hand-edit, but it IS committed
+  (repo convention).
 - Verify: `curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/<page>`
   → 200, and the paired API returns JSON via curl.
 

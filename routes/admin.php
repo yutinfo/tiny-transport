@@ -26,6 +26,11 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [App\Http\Controllers\OrderController::class, 'index'])->name('admin.orders.index');
             Route::get('/data', [App\Http\Controllers\OrderController::class, 'data'])->name('admin.orders.data');
             Route::get('/create', [App\Http\Controllers\OrderController::class, 'create'])->name('admin.orders.create');
+            Route::get('/import', [App\Http\Controllers\OrderImportController::class, 'create'])->name('admin.orders.import');
+            Route::get('/import/template', [App\Http\Controllers\OrderImportController::class, 'template'])->name('admin.orders.import.template');
+            Route::post('/import', [App\Http\Controllers\OrderImportController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('admin.orders.import.store');
             Route::get('/{order}/labels', [App\Http\Controllers\ParcelLabelController::class, 'order'])->name('admin.orders.labels');
             Route::get('/{id}', [App\Http\Controllers\OrderController::class, 'edit'])->name('admin.orders.edit');
             Route::post('/store', [App\Http\Controllers\OrderController::class, 'store'])->name('admin.orders.store');

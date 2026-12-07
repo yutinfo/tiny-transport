@@ -12,11 +12,11 @@
             <directory suffix="Test.php">./tests/Feature</directory>
         </testsuite>
     </testsuites>
-    <coverage processUncoveredFiles="true">
+    <source>
         <include>
             <directory suffix=".php">./app</directory>
         </include>
-    </coverage>
+    </source>
     <php>
         <!-- <server force="true">: docker-compose sets real env vars (APP_ENV=local, DB_DATABASE=tiny_transport),
              which live in $_SERVER (read first by Laravel) and would otherwise make RefreshDatabase wipe the dev database. -->

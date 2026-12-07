@@ -51,8 +51,8 @@ class User extends Authenticatable
 
     protected $table = 'users';
 
-    protected $dates = [
-        'username_verified_at'
+    protected $casts = [
+        'username_verified_at' => 'datetime',
     ];
 
     protected $hidden = [

@@ -3,40 +3,33 @@ import { computed } from 'vue'
 import BrandLogo from './BrandLogo.vue'
 import { brandName } from '../brand.js'
 
-// Placeholder contact values — edit in this one block.
-const contact = {
-  phone: '02-123-4567',
-  line: '@tinytransport',
-  email: 'support@tinytransport.co.th',
-}
-
 const year = new Date().getFullYear()
 const name = computed(() => brandName())
 </script>
 
 <template>
-  <footer id="contact" class="footer">
+  <!-- No contact column until the company's real phone/LINE/email are confirmed:
+       never publish placeholder contact details. -->
+  <footer class="footer">
     <div class="footer-inner">
       <div class="col col-brand">
         <BrandLogo variant="light" />
         <p class="tagline">บริการขนส่งพัสดุด่วน เก็บเงินปลายทาง ติดตามเรียลไทม์ ครอบคลุมทุกพื้นที่ทั่วไทย</p>
       </div>
 
-      <div class="col">
-        <h4>ติดต่อเรา</h4>
+      <nav class="col" aria-label="เมนูท้ายหน้า">
+        <h4>เมนู</h4>
         <ul>
-          <li><span class="k">โทร</span><a :href="`tel:${contact.phone}`">{{ contact.phone }}</a></li>
-          <li><span class="k">LINE</span><span>{{ contact.line }}</span></li>
-          <li><span class="k">อีเมล</span><a :href="`mailto:${contact.email}`">{{ contact.email }}</a></li>
+          <li><a href="#services">บริการของเรา</a></li>
+          <li><a href="#how">วิธีใช้งาน</a></li>
+          <li><a href="/tracking">ติดตามพัสดุ</a></li>
         </ul>
-      </div>
+      </nav>
 
       <div class="col">
-        <h4>ลิงก์ด่วน</h4>
+        <h4>สำหรับพนักงาน</h4>
         <ul>
-          <li><a href="/tracking">ติดตามพัสดุ</a></li>
           <li><a href="/login">เข้าสู่ระบบพนักงาน</a></li>
-          <li><a href="#services">บริการของเรา</a></li>
         </ul>
       </div>
     </div>
@@ -57,7 +50,7 @@ const name = computed(() => brandName())
   max-width: 1080px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 40px;
   padding-bottom: 48px;
 }
@@ -85,10 +78,6 @@ const name = computed(() => brandName())
   gap: 10px;
   font-size: .95rem;
 }
-.col .k {
-  color: #64748B;
-  min-width: 42px;
-}
 .col a {
   color: #CBD5E1;
   text-decoration: none;
@@ -107,6 +96,7 @@ const name = computed(() => brandName())
 }
 
 @media (max-width: 760px) {
-  .footer-inner { grid-template-columns: 1fr; gap: 36px; }
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 36px 24px; }
+  .col-brand { grid-column: 1 / -1; }
 }
 </style>

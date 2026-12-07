@@ -9,7 +9,6 @@ let ticking = false
 const links = [
   { label: 'บริการ', href: '#services' },
   { label: 'วิธีใช้งาน', href: '#how' },
-  { label: 'ติดต่อเรา', href: '#contact' },
 ]
 
 function onScroll() {

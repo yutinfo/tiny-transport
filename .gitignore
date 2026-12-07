@@ -15,3 +15,6 @@ yarn-error.log
 /e2e/report
 /e2e/results
 /e2e/.state
+
+# Owner's working spreadsheet, kept out of the repo
+/Tiny Transport.xlsx

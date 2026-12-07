@@ -89,7 +89,7 @@
     "isEntry": true
   },
   "resources/js/landing/app.js": {
-    "file": "assets/app-CjbCfK9c.js",
+    "file": "assets/app-B2HCZTFf.js",
     "name": "app",
     "src": "resources/js/landing/app.js",
     "isEntry": true,
@@ -97,7 +97,7 @@
       "__plugin-vue_export-helper-Cha9xYNE.js"
     ],
     "css": [
-      "assets/app-7MfwyvAr.css"
+      "assets/app-BIF-rQBw.css"
     ]
   },
   "resources/js/tracking/app.js": {

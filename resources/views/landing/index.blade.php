@@ -58,6 +58,7 @@
 
     {{-- Brand rename contract: the company name is injected here from config only. --}}
     <script>window.__BRAND = @json(['name' => config('app.name')]);</script>
+    @vite('resources/js/landing/app.js')
 </head>
 <body>
     <div id="landing-app"></div>
@@ -70,7 +71,5 @@
             <p>สำหรับพนักงาน <a href="{{ url('/login') }}">เข้าสู่ระบบ</a></p>
         </div>
     </noscript>
-
-    <script src="{{ asset('js/landing.js') }}"></script>
 </body>
 </html>

@@ -11,14 +11,16 @@ class TrackingPageTest extends TestCase
 
     public function test_tracking_page_renders_shell(): void
     {
+        $this->withVite();
         $response = $this->get('/tracking');
 
         $response->assertOk();
         // Vue mount point + brand injection are present in the shell.
         $response->assertSee('id="tracking-app"', false);
         $response->assertSee('window.__BRAND', false);
-        // Loads its own Mix bundle (renamed from web.js → tracking.js).
-        $response->assertSee('js/tracking.js', false);
+        // Loads its own Vite entry (not the admin bundle).
+        $response->assertSee($this->viteEntryFile('resources/js/tracking/app.js'), false);
+        $response->assertDontSee($this->viteEntryFile('resources/js/app.js'), false);
     }
 
     public function test_tracking_page_with_query_renders_shell(): void

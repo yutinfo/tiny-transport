@@ -1,2 +1,2 @@
-require('./bootstrap');
-require('admin-lte');
+import './bootstrap.js';
+import 'admin-lte';

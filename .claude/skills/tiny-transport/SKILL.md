@@ -7,7 +7,8 @@ description: Domain map for the Tiny Transport app — what actually exists: the
 
 Small transport & parcel-management system: create work orders, receive parcels,
 batch them into delivery trips, track status, and reconcile COD vs delivery cost.
-Built on **Laravel 9 / PHP 8.0+**, AdminLTE 3 admin UI, MySQL.
+Built on **Laravel 13 / PHP 8.6**, AdminLTE 3.2 admin UI, Vue 3 public pages,
+MySQL 8.4, Vite 8.
 
 > This is the *what/where*. For *how to build* (conventions, Docker rule,
 > testing), use the **`laravel9`** skill. For branching, the **`git-flow`** skill.
@@ -26,12 +27,19 @@ Built on **Laravel 9 / PHP 8.0+**, AdminLTE 3 admin UI, MySQL.
   synced to the linked user, availability API, `drivers:backfill` command.
 - **Driver portal** — a driver's view of assigned trips; update parcel delivery
   status and payment status.
-- **Public tracking page** — `/web` (Vue 3 SPA, no auth): multi-code chip
-  search, timeline per parcel, `?q=CODE1,CODE2` auto-search; backed by public
-  `GET /api/track`.
-- **Public landing page** — planned at `/` for guests (see
-  `docs/LANDING_PAGE_PLAN.md`); logged-in users keep redirecting to their
+- **Public tracking page** — `/tracking` (Vue 3 SPA, no auth; old `/web`
+  301-redirects here): multi-code chip search, timeline per parcel,
+  `?q=CODE1,CODE2` auto-search; backed by public `GET /api/track`.
+- **Public landing page** — `/` for guests (Vue 3: hero with quick tracking,
+  services, 4 steps, CTA, footer); logged-in users redirect to their
   dashboard.
+- **CSV import** — `/admin/orders/import`: one order + up to 500 receivers,
+  all-or-nothing validation.
+- **Proof of delivery + QR scan** — drivers save photo/signature/recipient name
+  per trip item (private files under `storage/app/private`) and jump to a
+  parcel by scanning its label QR.
+- **Audit log** — `/admin/audit-logs` (admin only), `activity_logs` table via
+  `App\Services\ActivityLogger`; pruned after 365 days by the scheduler.
 - **COD & cost tracking** — COD due, COD collected, trip cost, profit/loss.
 - **Parcel labels & QR** — print parcel face labels from an order or a trip,
   with a QR for tracking.
@@ -41,9 +49,9 @@ Built on **Laravel 9 / PHP 8.0+**, AdminLTE 3 admin UI, MySQL.
 - **Location API** — province / district / subdistrict for address forms.
 
 ## Route areas
-- `/` — guests: public landing (planned); authed: redirect to `/admin` or
+- `/` — guests: public landing; authed: redirect to `/admin` or
   `/driver`.
-- `/web` — public parcel tracking page (Vue 3, no auth).
+- `/tracking` — public parcel tracking page (Vue 3, no auth); `/web` redirects.
 - `/login`, `/logout` — auth (Sanctum).
 - `/admin/*` — dashboard, orders, contacts, users, drivers, trips, reports,
   parcel tracking, labels, exports. Admin/staff only; `role:admin` for writes
@@ -52,7 +60,7 @@ Built on **Laravel 9 / PHP 8.0+**, AdminLTE 3 admin UI, MySQL.
   `GET /api/track`** (outside the sanctum group, capped at 10 codes).
 - `/driver/*` — driver portal; **ownership-scoped** to the logged-in driver.
 
-Route files: `routes/web.php` (root/landing/web/login), `routes/admin.php`,
+Route files: `routes/web.php` (root/landing/tracking/login), `routes/admin.php`,
 `routes/api.php`, `routes/driver.php`.
 
 ## Admin list screens — server-side DataTables
@@ -105,21 +113,24 @@ docker compose exec app composer install
 **Frontend — on the host:**
 ```bash
 npm install
-npm run dev      # or: npm run watch / npm run prod
+npm run build    # or: npm run dev (Vite hot reload)
+npm run test:e2e # Playwright, against app-e2e on :8001
 ```
 
 ## Public Vue 3 surface (separate from AdminLTE)
-- Mix entries: `resources/js/web/` → `public/js/web.js` (tracking);
-  `resources/js/landing/` → `public/js/landing.js` (landing, planned).
-- Each page = standalone Blade shell + own Mix entry; no AdminLTE/jQuery there.
+- Vite entries: `resources/js/tracking/app.js` (tracking) and
+  `resources/js/landing/app.js` (landing), built into `public/build/`.
+- Each page = standalone Blade shell + own Vite entry; no AdminLTE/jQuery there.
 - **Brand rename contract:** company name comes ONLY from `config('app.name')`
   (`.env APP_NAME`) → injected as `window.__BRAND`; logo markup only in
   `BrandLogo.vue`. Never hardcode the brand name in a public page.
 - Build pattern + rules: `laravel9` skill → `references/vue-public.md`.
 
 ## Run & verify locally
-- Stack runs via Docker Compose: `app` (PHP 8.1 + Apache, port `8000→80`) and
-  `mysql` (8.0, host port `33306`).
+- Stack runs via Docker Compose: `app` (PHP 8.6 + Apache, port `8000→80`) and
+  `mysql` (8.4, host port `127.0.0.1:33306`). Secrets (`APP_KEY`,
+  `DOCKER_DB_*`) come from `.env`; compose refuses to start without them.
+  E2E server: `docker compose --profile e2e up -d app-e2e` → `127.0.0.1:8001`.
   ```bash
   docker compose up -d --build
   docker compose ps
@@ -134,9 +145,12 @@ npm run dev      # or: npm run watch / npm run prod
   `docker compose exec app php artisan optimize:clear`.
 
 ## Docs & plans
-- `README.md` — setup, Docker, features (Thai). Update it when routes, setup,
-  roles, workflows, or public behavior change.
-- `docs/LANDING_PAGE_PLAN.md` — the approved plan for the `/` landing page
-  (design system, sections, brand contract, phases). Implement from this.
-- `tasks/` — task plans (the driver-portal work spans several task files).
+- `README.md` — overview, quick start, testing, docs links (Thai). Update it
+  when setup, features, or public behavior change.
+- `docs/manual/` — Thai user manual (7 chapters) with screenshots in
+  `docs/images/` generated by `npm run test:e2e:docs`. Update the chapter and
+  the screenshots when a user-facing screen changes.
+- `docs/developer/` — `deployment.md`, `testing.md`, `reference.md` (routes,
+  API, statuses, schema notes — update it when routes change).
+- `tasks/` — the driver-portal task plans (001–008, all implemented).
 - Plan docs are deleted once implemented and merged (repo convention).

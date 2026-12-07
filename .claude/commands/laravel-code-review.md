@@ -1,5 +1,5 @@
 ---
-description: Review Laravel 9 / Blade / migration code in Tiny Transport for security, access-control, correctness, performance, and convention issues. Reviews the current diff by default, or whatever you point it at.
+description: Review Laravel / Blade / migration code in Tiny Transport for security, access-control, correctness, performance, and convention issues. Reviews the current diff by default, or whatever you point it at.
 argument-hint: "[optional: a path, a diff range, or 'the current changes']"
 ---
 

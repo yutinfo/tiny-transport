@@ -1,5 +1,5 @@
 ---
-description: Debug a Laravel 9 issue in Tiny Transport — a bug, exception, 500, failed migration, broken workflow, or asset problem. Reproduces, finds the root cause, and proposes the safest minimal fix.
+description: Debug a Laravel issue in Tiny Transport — a bug, exception, 500, failed migration, broken workflow, or asset problem. Reproduces, finds the root cause, and proposes the safest minimal fix.
 argument-hint: "[the bug / error / traceback / failing command]"
 ---
 

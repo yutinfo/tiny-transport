@@ -1,7 +1,86 @@
 {
-  "__plugin-vue_export-helper-BYWSftHK.js": {
-    "file": "assets/_plugin-vue_export-helper-BYWSftHK.js",
-    "name": "_plugin-vue_export-helper"
+  "__plugin-vue_export-helper-CHCYWF7q.css": {
+    "file": "assets/_plugin-vue_export-helper-CHCYWF7q.css",
+    "src": "__plugin-vue_export-helper-CHCYWF7q.css"
+  },
+  "__plugin-vue_export-helper-Cha9xYNE.js": {
+    "file": "assets/_plugin-vue_export-helper-Cha9xYNE.js",
+    "name": "_plugin-vue_export-helper",
+    "css": [
+      "assets/_plugin-vue_export-helper-CHCYWF7q.css"
+    ],
+    "assets": [
+      "assets/noto-sans-thai-thai-300-normal-CZ5rdV3G.woff2",
+      "assets/noto-sans-thai-latin-300-normal-CDhDwrhB.woff2",
+      "assets/noto-sans-thai-thai-400-normal-BEOmKAI1.woff2",
+      "assets/noto-sans-thai-latin-400-normal-BaWBrqFP.woff2",
+      "assets/noto-sans-thai-thai-500-normal-CU_X86GQ.woff2",
+      "assets/noto-sans-thai-latin-500-normal-fyBKClF1.woff2",
+      "assets/noto-sans-thai-thai-600-normal-Cs73sVjl.woff2",
+      "assets/noto-sans-thai-latin-600-normal-CemcjnVR.woff2",
+      "assets/noto-sans-thai-thai-700-normal-Cm52XUnT.woff2",
+      "assets/noto-sans-thai-latin-700-normal-_dn-40wb.woff2",
+      "assets/noto-sans-thai-thai-800-normal-jWZP1LTE.woff2",
+      "assets/noto-sans-thai-latin-800-normal-BCJ9uo2B.woff2",
+      "assets/space-grotesk-latin-500-normal-lFbtlQH6.woff2",
+      "assets/space-grotesk-latin-700-normal-RjhwGPKo.woff2"
+    ]
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-300-normal.woff2": {
+    "file": "assets/noto-sans-thai-latin-300-normal-CDhDwrhB.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-300-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-400-normal.woff2": {
+    "file": "assets/noto-sans-thai-latin-400-normal-BaWBrqFP.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-500-normal.woff2": {
+    "file": "assets/noto-sans-thai-latin-500-normal-fyBKClF1.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-600-normal.woff2": {
+    "file": "assets/noto-sans-thai-latin-600-normal-CemcjnVR.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-600-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-700-normal.woff2": {
+    "file": "assets/noto-sans-thai-latin-700-normal-_dn-40wb.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-700-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-800-normal.woff2": {
+    "file": "assets/noto-sans-thai-latin-800-normal-BCJ9uo2B.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-latin-800-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-300-normal.woff2": {
+    "file": "assets/noto-sans-thai-thai-300-normal-CZ5rdV3G.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-300-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-400-normal.woff2": {
+    "file": "assets/noto-sans-thai-thai-400-normal-BEOmKAI1.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-400-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-500-normal.woff2": {
+    "file": "assets/noto-sans-thai-thai-500-normal-CU_X86GQ.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-500-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-600-normal.woff2": {
+    "file": "assets/noto-sans-thai-thai-600-normal-Cs73sVjl.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-600-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-700-normal.woff2": {
+    "file": "assets/noto-sans-thai-thai-700-normal-Cm52XUnT.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-700-normal.woff2"
+  },
+  "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-800-normal.woff2": {
+    "file": "assets/noto-sans-thai-thai-800-normal-jWZP1LTE.woff2",
+    "src": "node_modules/@fontsource/noto-sans-thai/files/noto-sans-thai-thai-800-normal.woff2"
+  },
+  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2": {
+    "file": "assets/space-grotesk-latin-500-normal-lFbtlQH6.woff2",
+    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2": {
+    "file": "assets/space-grotesk-latin-700-normal-RjhwGPKo.woff2",
+    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2"
   },
   "resources/js/app.js": {
     "file": "assets/app-BtF8vuF_.js",
@@ -10,36 +89,52 @@
     "isEntry": true
   },
   "resources/js/landing/app.js": {
-    "file": "assets/app-CvMQ2xQR.js",
+    "file": "assets/app-CjbCfK9c.js",
     "name": "app",
     "src": "resources/js/landing/app.js",
     "isEntry": true,
     "imports": [
-      "__plugin-vue_export-helper-BYWSftHK.js"
+      "__plugin-vue_export-helper-Cha9xYNE.js"
     ],
     "css": [
       "assets/app-7MfwyvAr.css"
     ]
   },
   "resources/js/tracking/app.js": {
-    "file": "assets/app-D4F_4iDo.js",
+    "file": "assets/app-DCYf787W.js",
     "name": "app",
     "src": "resources/js/tracking/app.js",
     "isEntry": true,
     "imports": [
-      "__plugin-vue_export-helper-BYWSftHK.js"
+      "__plugin-vue_export-helper-Cha9xYNE.js"
     ],
     "css": [
       "assets/app-DlPneaCz.css"
     ]
   },
   "resources/sass/app.scss": {
-    "file": "assets/app-TAuPOqpD.css",
+    "file": "assets/app-DnEQAuD3.css",
     "name": "app",
     "names": [
       "app.css"
     ],
     "src": "resources/sass/app.scss",
-    "isEntry": true
+    "isEntry": true,
+    "assets": [
+      "assets/noto-sans-thai-thai-300-normal-CZ5rdV3G.woff2",
+      "assets/noto-sans-thai-latin-300-normal-CDhDwrhB.woff2",
+      "assets/noto-sans-thai-thai-400-normal-BEOmKAI1.woff2",
+      "assets/noto-sans-thai-latin-400-normal-BaWBrqFP.woff2",
+      "assets/noto-sans-thai-thai-500-normal-CU_X86GQ.woff2",
+      "assets/noto-sans-thai-latin-500-normal-fyBKClF1.woff2",
+      "assets/noto-sans-thai-thai-600-normal-Cs73sVjl.woff2",
+      "assets/noto-sans-thai-latin-600-normal-CemcjnVR.woff2",
+      "assets/noto-sans-thai-thai-700-normal-Cm52XUnT.woff2",
+      "assets/noto-sans-thai-latin-700-normal-_dn-40wb.woff2",
+      "assets/noto-sans-thai-thai-800-normal-jWZP1LTE.woff2",
+      "assets/noto-sans-thai-latin-800-normal-BCJ9uo2B.woff2",
+      "assets/space-grotesk-latin-500-normal-lFbtlQH6.woff2",
+      "assets/space-grotesk-latin-700-normal-RjhwGPKo.woff2"
+    ]
   }
 }

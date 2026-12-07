@@ -27,6 +27,21 @@ class LandingPageTest extends TestCase
         $response->assertDontSee($this->viteEntryFile('resources/js/app.js'), false);
     }
 
+    public function test_pages_use_self_hosted_fonts_not_google_fonts(): void
+    {
+        $this->withVite();
+        $admin = $this->makeUser('fonts-admin', User::ROLE_ADMIN);
+
+        // Public shells, the login page, the error layout and the admin layout.
+        foreach (['/', '/tracking', '/login', '/no-such-page'] as $uri) {
+            $this->get($uri)->assertDontSee('fonts.googleapis.com', false)->assertDontSee('fonts.gstatic.com', false);
+        }
+        $this->actingAs($admin)->get('/admin/dashboard')
+            ->assertOk()
+            ->assertDontSee('fonts.googleapis.com', false)
+            ->assertDontSee('fonts.gstatic.com', false);
+    }
+
     public function test_authed_admin_is_redirected_to_admin(): void
     {
         $admin = $this->makeUser('landing-admin', User::ROLE_ADMIN);

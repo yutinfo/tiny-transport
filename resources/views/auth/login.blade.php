@@ -10,10 +10,7 @@
     <meta name="theme-color" content="#060B18">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    {{-- Fonts: Noto Sans Thai (Thai body) + Space Grotesk (Latin display) — matches the public tech-blue theme --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    {{-- Fonts (Noto Sans Thai + Space Grotesk) are self-hosted: resources/sass/_fonts.scss, bundled by @vite. --}}
 
     @vite('resources/sass/app.scss')
     <link href="/plugins/sweetalert2/sweetalert2.min.css" rel="stylesheet">

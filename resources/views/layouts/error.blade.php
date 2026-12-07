@@ -12,9 +12,6 @@
     <title>@yield('title') — {{ config('app.name') }}</title>
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <meta name="robots" content="noindex">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
     @vite('resources/sass/app.scss')
 </head>

@@ -8,6 +8,7 @@ use App\Models\Trip;
 use App\Models\TripCost;
 use App\Models\TripItem;
 use App\Models\User;
+use App\Services\ActivityLogger;
 use App\Services\TripService;
 use App\Support\DataTable;
 use Illuminate\Http\Request;
@@ -18,8 +19,15 @@ use InvalidArgumentException;
 
 class TripController extends Controller
 {
-    public function __construct(private TripService $tripService)
+    public function __construct(
+        private TripService $tripService,
+        private ?ActivityLogger $activityLogger = null
+    ) {
+    }
+
+    private function activityLogger(): ActivityLogger
     {
+        return $this->activityLogger ??= app(ActivityLogger::class);
     }
 
     public function index(Request $request)
@@ -226,6 +234,17 @@ class TripController extends Controller
         $data = $this->applySelectedDriver($this->validatedTripData($request, $trip), $request, $trip);
         $data['updated_by'] = Auth::user()->name ?? null;
         $trip->update($data);
+
+        [$old, $new] = $this->activityLogger()->fromModelChanges($trip);
+        if ($old !== [] || $new !== []) {
+            $this->activityLogger()->log(
+                'trip.updated',
+                $trip,
+                $old,
+                $new,
+                'แก้ไขรอบขนส่ง ' . $trip->code
+            );
+        }
 
         return redirect()->route('admin.trips.show', $trip)->with('success', 'บันทึกรอบขนส่งแล้ว');
     }

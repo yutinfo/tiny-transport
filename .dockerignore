@@ -9,3 +9,8 @@ storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/testing/*
 storage/framework/views/*
+# Generated package/service caches from the host can reference dev-only providers.
+bootstrap/cache/*.php
+.team
+.codex-runs
+.agy-runs

@@ -14,7 +14,7 @@ class PublicTrackingController extends Controller
      *
      * Accepts up to 10 parcel codes and returns one result per code in the
      * order requested. Each result exposes only customer-facing tracking
-     * information (status, receiver, timeline) — never internal cost data.
+     * information (status, masked receiver, area, timeline) — never internal cost data.
      */
     public function track(Request $request): JsonResponse
     {
@@ -92,25 +92,47 @@ class PublicTrackingController extends Controller
             ? (float) $currentTripItem->cod_amount
             : 0.0;
 
-        $address = trim(implode(' ', array_filter([
-            $parcel->receive_address,
-            $parcel->district_name,
+        // Anyone holding a parcel code can call this endpoint, and codes can be
+        // guessed in bulk, so never return the full name or street address:
+        // only a masked name and the district/province (PDPA data minimisation).
+        $area = trim(implode(' ', array_filter([
             $parcel->amphures_name,
             $parcel->province_name,
-            $parcel->zip_code,
         ])));
 
         return [
             'code' => $code,
             'found' => true,
-            'receive_name' => $parcel->receive_name ?: null,
-            'receive_address' => $address !== '' ? $address : null,
+            'receive_name' => self::maskName($parcel->receive_name),
+            'receive_address' => $area !== '' ? $area : null,
             'status' => $this->statusBucket($rawStatus),
             'status_label' => TripItem::deliveryStatusLabel($rawStatus),
             'cod_amount' => $codAmount,
             'payment_type' => $parcel->payment_type,
             'timeline' => $this->buildTimeline($parcel),
         ];
+    }
+
+    /**
+     * Mask a person's name for public display: keep the first character
+     * (grapheme, so Thai vowels/tone marks stay attached) of each word.
+     * "สิริวรรณ รักษ์ชาติ" → "สิ*** รั***".
+     */
+    public static function maskName(?string $name): ?string
+    {
+        $words = preg_split('/\s+/u', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY);
+
+        if (! $words) {
+            return null;
+        }
+
+        return implode(' ', array_map(function (string $word) {
+            $first = function_exists('grapheme_substr')
+                ? grapheme_substr($word, 0, 1)
+                : mb_substr($word, 0, 1);
+
+            return ($first === false ? '' : $first) . '***';
+        }, $words));
     }
 
     /**
@@ -137,7 +159,8 @@ class PublicTrackingController extends Controller
         return $parcel->statusLogs->map(function ($log) {
             return [
                 'event' => TripItem::deliveryStatusLabel($log->to_status),
-                'note' => $log->note,
+                // Free-text staff/driver notes are internal (may hold phone
+                // numbers or addresses) and are not exposed publicly.
                 'datetime' => optional($log->created_at)->toIso8601String(),
             ];
         })->values()->all();

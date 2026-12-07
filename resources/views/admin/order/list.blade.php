@@ -26,6 +26,9 @@
                     <p class="ta-page-subtitle">ติดตามรายการพัสดุ ค้นหาตามวันที่ และจัดการออเดอร์ได้จากหน้าจอเดียว</p>
                 </div>
                 <div class="ta-page-actions">
+                    <a class="btn btn-outline-primary" href="{{ route('admin.orders.import') }}">
+                        <i class="fas fa-file-csv"></i> นำเข้า CSV
+                    </a>
                     <a class="btn bg-success" href="{{ route('admin.orders.create') }}">
                         <i class="fas fa-plus"></i> เพิ่มรายการ
                     </a>

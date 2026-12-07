@@ -19,7 +19,11 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // Same-origin pages need no CORS. Only list extra browser origins that
+    // must call /api (comma-separated CORS_ALLOWED_ORIGINS); default APP_URL.
+    'allowed_origins' => array_values(array_filter(array_map('trim', explode(',',
+        (string) env('CORS_ALLOWED_ORIGINS', env('APP_URL', 'http://localhost'))
+    )))),
 
     'allowed_origins_patterns' => [],
 

@@ -31,7 +31,7 @@ class TripExportController extends Controller
             'เวลาปิดรอบ',
         ], function ($handle) use ($query) {
             foreach ($query->cursor() as $trip) {
-                fputcsv($handle, [
+                $this->putRow($handle, [
                     optional($trip->trip_date)->format('Y-m-d'),
                     $trip->code,
                     $trip->driver_name,
@@ -75,7 +75,7 @@ class TripExportController extends Controller
                         $receiver = $item->orderReceive;
                         $order = $item->order;
 
-                        fputcsv($handle, [
+                        $this->putRow($handle, [
                             $trip->code,
                             $item->parcel_code,
                             $order?->code,
@@ -115,7 +115,7 @@ class TripExportController extends Controller
                 ->orderBy('id')
                 ->chunk(500, function ($items) use ($handle, $trip) {
                     foreach ($items as $item) {
-                        fputcsv($handle, [
+                        $this->putRow($handle, [
                             $trip->code,
                             $trip->driver_name,
                             $item->parcel_code,
@@ -128,6 +128,22 @@ class TripExportController extends Controller
                     }
                 });
         });
+    }
+
+    /**
+     * Write one CSV row, neutralising spreadsheet formula injection: a text
+     * cell starting with = + - @ (or a tab/CR) is executed as a formula by
+     * Excel/Sheets, so prefix it with an apostrophe. Real numbers are kept.
+     */
+    private function putRow($handle, array $row): void
+    {
+        fputcsv($handle, array_map(static function ($value) {
+            if (is_string($value) && ! is_numeric($value) && preg_match('/^[=+\-@	]/u', $value)) {
+                return "'" . $value;
+            }
+
+            return $value;
+        }, $row));
     }
 
     private function streamCsv(string $filename, array $headers, callable $writer)

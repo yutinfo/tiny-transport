@@ -78,7 +78,8 @@ class PublicTrackingApiTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('0.code', 'P2026WEB1')
             ->assertJsonPath('0.found', true)
-            ->assertJsonPath('0.receive_name', 'Alpha Receiver')
+            ->assertJsonPath('0.receive_name', 'A*** R***')
+            ->assertJsonPath('0.receive_address', 'กรุงเทพมหานคร')
             ->assertJsonPath('0.status', 'in_transit')
             ->assertJsonPath('0.payment_type', 'on_delivery')
             ->assertJsonStructure([
@@ -86,7 +87,29 @@ class PublicTrackingApiTest extends TestCase
             ]);
 
         $this->assertCount(2, $response->json('0.timeline'));
-        $this->assertSame('ออกจัดส่ง', $response->json('0.timeline.1.note'));
+        $this->assertArrayNotHasKey('note', $response->json('0.timeline.1'));
+    }
+
+    public function test_track_does_not_leak_personal_data_or_internal_notes(): void
+    {
+        $parcel = $this->makeParcel('P2026PII1', 'สิริวรรณ รักษ์ชาติ');
+        ParcelStatusLog::create([
+            'order_receive_id' => $parcel->id,
+            'from_status' => 'waiting',
+            'to_status' => 'in_transit',
+            'note' => 'โทร 0899999999 ก่อนส่ง',
+            'created_by' => 'System',
+        ]);
+
+        $body = $this->getJson(route('api.public.track', ['codes' => ['P2026PII1']]))
+            ->assertOk()
+            ->assertJsonPath('0.receive_name', 'สิ*** รั***')
+            ->getContent();
+
+        $this->assertStringNotContainsString('รักษ์ชาติ', $body);
+        $this->assertStringNotContainsString('123 หมู่ 4', $body);
+        $this->assertStringNotContainsString('0811111111', $body);
+        $this->assertStringNotContainsString('0899999999', $body);
     }
 
     public function test_track_rejects_more_than_ten_codes(): void

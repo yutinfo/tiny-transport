@@ -3,12 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use App\Http\Requests\UserCreateRequest;
 use App\Http\Requests\UserUpdateRequest;
 
 class UserController extends Controller
 {
+    private function activityLogger(): ActivityLogger
+    {
+        return app(ActivityLogger::class);
+    }
     /**
      * Display a listing of the resource.
      *
@@ -40,7 +45,16 @@ class UserController extends Controller
      */
     public function store(UserCreateRequest $request)
     {
-        User::create($request->validated());
+        $user = User::create($request->validated());
+
+        $this->activityLogger()->log(
+            'user.created',
+            $user,
+            [],
+            $user->only(['username', 'name', 'last_name', 'email', 'role_name', 'status']),
+            'สร้างผู้ใช้ ' . $user->username
+        );
+
         return redirect()->route('admin.users.create')->with('success', "Account successfully registered.");
     }
 
@@ -77,7 +91,24 @@ class UserController extends Controller
      */
     public function update(UserUpdateRequest $request, $id)
     {
-         User::find($id)->update($request->validated());
+        $user = User::find($id);
+        $user->update($request->validated());
+
+        $logger = $this->activityLogger();
+        [$old, $new] = $logger->fromModelChanges($user);
+        if ($user->wasChanged('password')) {
+            $new['password_changed'] = true;
+        }
+        if ($old !== [] || $new !== []) {
+            $logger->log(
+                'user.updated',
+                $user,
+                $old,
+                $new,
+                'แก้ไขข้อมูลผู้ใช้ ' . $user->username
+            );
+        }
+
         return redirect()->route('admin.users.edit',$id)->with('success', "Account successfully registered.");
     }
 

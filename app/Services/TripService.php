@@ -12,16 +12,45 @@ use InvalidArgumentException;
 
 class TripService
 {
+    public function __construct(private ?ActivityLogger $activityLogger = null)
+    {
+    }
+
+    private function activityLogger(): ActivityLogger
+    {
+        return $this->activityLogger ??= app(ActivityLogger::class);
+    }
+
     public function createTrip(array $data): Trip
     {
         return DB::transaction(function () use ($data) {
             $tripDate = $data['trip_date'] ?? now()->toDateString();
 
-            return Trip::create(array_merge($data, [
+            $trip = Trip::create(array_merge($data, [
                 'code' => $data['code'] ?? Trip::generateCode($tripDate),
                 'trip_date' => $tripDate,
                 'status' => $data['status'] ?? Trip::STATUS_DRAFT,
             ]));
+
+            $this->activityLogger()->log(
+                'trip.created',
+                $trip,
+                [],
+                $trip->only([
+                    'code',
+                    'trip_date',
+                    'driver_id',
+                    'driver_user_id',
+                    'driver_name',
+                    'driver_mobile',
+                    'car_id',
+                    'area_name',
+                    'status',
+                ]),
+                'สร้างรอบขนส่ง ' . $trip->code
+            );
+
+            return $trip;
         });
     }
 
@@ -114,8 +143,27 @@ class TripService
 
             $this->ensureTripStatus($trip, [Trip::STATUS_DRAFT, Trip::STATUS_ASSIGNED], 'ลบพัสดุได้เฉพาะรอบจัดส่งแบบร่างหรือมอบหมายแล้ว');
 
+            $old = [
+                'trip_id' => $tripItem->trip_id,
+                'order_id' => $tripItem->order_id,
+                'order_receive_id' => $tripItem->order_receive_id,
+                'parcel_code' => $tripItem->parcel_code,
+                'cod_amount' => (float) $tripItem->cod_amount,
+                'collected_amount' => (float) $tripItem->collected_amount,
+                'delivery_status' => $tripItem->delivery_status,
+                'payment_status' => $tripItem->payment_status,
+            ];
+
             $tripItem->delete();
             $this->recalculateTotals($trip);
+
+            $this->activityLogger()->log(
+                'trip_item.removed',
+                $tripItem,
+                $old,
+                [],
+                'ลบพัสดุ ' . $tripItem->parcel_code . ' ออกจากรอบ ' . ($trip->code ?? $tripItem->trip_id)
+            );
         });
     }
 
@@ -144,7 +192,7 @@ class TripService
             $trip = $this->freshTrip($trip);
             $this->ensureTripModifiable($trip);
 
-            return TripCost::create([
+            $cost = TripCost::create([
                 'trip_id' => $trip->id,
                 'type' => $data['type'],
                 'description' => $data['description'] ?? null,
@@ -152,6 +200,21 @@ class TripService
                 'created_by' => $createdBy,
                 'updated_by' => $createdBy,
             ]);
+
+            $this->activityLogger()->log(
+                'trip_cost.created',
+                $cost,
+                [],
+                [
+                    'trip_id' => $cost->trip_id,
+                    'type' => $cost->type,
+                    'description' => $cost->description,
+                    'amount' => (float) $cost->amount,
+                ],
+                'เพิ่มค่าใช้จ่ายรอบ ' . $trip->code
+            );
+
+            return $cost;
         });
     }
 
@@ -160,7 +223,24 @@ class TripService
         DB::transaction(function () use ($cost) {
             $cost = $cost->fresh(['trip']) ?: $cost;
             $this->ensureTripModifiable($cost->trip);
+
+            $tripCode = $cost->trip->code ?? $cost->trip_id;
+            $old = [
+                'trip_id' => $cost->trip_id,
+                'type' => $cost->type,
+                'description' => $cost->description,
+                'amount' => (float) $cost->amount,
+            ];
+
             $cost->delete();
+
+            $this->activityLogger()->log(
+                'trip_cost.deleted',
+                $cost,
+                $old,
+                [],
+                'ลบค่าใช้จ่ายรอบ ' . $tripCode
+            );
         });
     }
 
@@ -186,6 +266,7 @@ class TripService
             $trip = $this->freshTrip($trip);
             $this->ensureTripStatus($trip, [Trip::STATUS_ASSIGNED], 'เริ่มจัดส่งได้เฉพาะรอบจัดส่งที่มอบหมายแล้ว');
 
+            $oldStatus = $trip->status;
             $trip->fill([
                 'status' => Trip::STATUS_IN_TRANSIT,
                 'started_at' => $trip->started_at ?: now(),
@@ -204,6 +285,17 @@ class TripService
             } catch (\Exception $e) {
                 logger()->error('Failed to create out_for_delivery notifications: ' . $e->getMessage());
             }
+
+            $this->activityLogger()->log(
+                'trip.started',
+                $trip,
+                ['status' => $oldStatus],
+                [
+                    'status' => $trip->status,
+                    'started_at' => optional($trip->started_at)->format('Y-m-d H:i:s'),
+                ],
+                'เริ่มรอบขนส่ง ' . $trip->code
+            );
 
             return $trip->refresh();
         });
@@ -228,12 +320,24 @@ class TripService
             }
 
             $trip = $this->recalculateTotals($trip);
+            $oldStatus = $trip->status;
             $trip->fill([
                 'status' => Trip::STATUS_COMPLETED,
                 'completed_at' => now(),
                 'updated_by' => $updatedBy,
             ]);
             $trip->save();
+
+            $this->activityLogger()->log(
+                'trip.completed',
+                $trip,
+                ['status' => $oldStatus],
+                [
+                    'status' => $trip->status,
+                    'completed_at' => optional($trip->completed_at)->format('Y-m-d H:i:s'),
+                ],
+                'ปิดรอบขนส่ง ' . $trip->code
+            );
 
             return $trip->refresh();
         });
@@ -274,11 +378,20 @@ class TripService
             $trip = $this->freshTrip($trip);
             $this->ensureTripStatus($trip, [Trip::STATUS_DRAFT, Trip::STATUS_ASSIGNED], 'ยกเลิกรอบจัดส่งได้เฉพาะแบบร่างหรือมอบหมายแล้ว');
 
+            $oldStatus = $trip->status;
             $trip->fill([
                 'status' => Trip::STATUS_CANCELLED,
                 'updated_by' => $updatedBy,
             ]);
             $trip->save();
+
+            $this->activityLogger()->log(
+                'trip.cancelled',
+                $trip,
+                ['status' => $oldStatus],
+                ['status' => $trip->status],
+                'ยกเลิกรอบขนส่ง ' . $trip->code
+            );
 
             return $trip->refresh();
         });
@@ -304,6 +417,11 @@ class TripService
             }
 
             $fromStatus = $tripItem->delivery_status;
+            $oldDelivery = [
+                'delivery_status' => $tripItem->delivery_status,
+                'failed_reason' => $tripItem->failed_reason,
+                'note' => $tripItem->note,
+            ];
             $tripItem->fill([
                 'delivery_status' => $status,
                 'failed_reason' => $failedReason ?: $tripItem->failed_reason,
@@ -312,6 +430,11 @@ class TripService
                 'updated_by' => $updatedBy,
             ]);
             $tripItem->save();
+            $newDelivery = [
+                'delivery_status' => $tripItem->delivery_status,
+                'failed_reason' => $tripItem->failed_reason,
+                'note' => $tripItem->note,
+            ];
 
             // Re-queue rule: a FAILED delivery is a retryable miss — return the parcel
             // to the assignable pool (order_receive -> waiting) so it can be put on a
@@ -340,6 +463,16 @@ class TripService
                 }
             } catch (\Exception $e) {
                 logger()->error('Failed to create status update notification: ' . $e->getMessage());
+            }
+
+            if ($tripItem->wasChanged(['delivery_status', 'failed_reason', 'note'])) {
+                $this->activityLogger()->log(
+                    'trip_item.delivery_status_changed',
+                    $tripItem,
+                    $oldDelivery,
+                    $newDelivery,
+                    'เปลี่ยนสถานะจัดส่งพัสดุ ' . $tripItem->parcel_code
+                );
             }
 
             return $tripItem->refresh();
@@ -381,6 +514,9 @@ class TripService
                 throw new InvalidArgumentException('ยอดเก็บเงินมากกว่ายอด COD ต้องระบุหมายเหตุ');
             }
 
+            $oldPaymentStatus = $tripItem->payment_status;
+            $oldCollectedAmount = round((float) $tripItem->collected_amount, 2);
+
             $tripItem->fill([
                 'payment_status' => $paymentStatus,
                 'collected_amount' => $collectedAmount,
@@ -395,6 +531,26 @@ class TripService
             ]);
 
             $this->recalculateTotals($tripItem->trip);
+
+            if ($oldCollectedAmount !== $collectedAmount) {
+                $this->activityLogger()->log(
+                    'trip_item.cod_changed',
+                    $tripItem,
+                    ['collected_amount' => $oldCollectedAmount],
+                    ['collected_amount' => $collectedAmount],
+                    'แก้ไขยอดเก็บเงิน COD พัสดุ ' . $tripItem->parcel_code
+                );
+            }
+
+            if ($oldPaymentStatus !== $paymentStatus) {
+                $this->activityLogger()->log(
+                    'trip_item.payment_changed',
+                    $tripItem,
+                    ['payment_status' => $oldPaymentStatus, 'collected_amount' => $oldCollectedAmount],
+                    ['payment_status' => $paymentStatus, 'collected_amount' => $collectedAmount],
+                    'เปลี่ยนสถานะชำระเงินพัสดุ ' . $tripItem->parcel_code
+                );
+            }
 
             return $tripItem->refresh();
         });
@@ -449,7 +605,7 @@ class TripService
         }
     }
 
-    private function ensureTripModifiable(Trip $trip): void
+    public function ensureTripModifiable(Trip $trip): void
     {
         if (in_array($trip->status, [Trip::STATUS_COMPLETED, Trip::STATUS_CANCELLED], true)) {
             throw new InvalidArgumentException('ไม่สามารถแก้ไขรอบจัดส่งที่เสร็จสิ้นหรือยกเลิกแล้ว');

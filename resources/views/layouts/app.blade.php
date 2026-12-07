@@ -10,12 +10,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/plugins/fontawesome-free/css/all.min.css">
 
-    <link href="{{ mix('css/app.css') }}" rel="stylesheet">
+    @vite('resources/sass/app.scss')
     <link href="/plugins/sweetalert2/sweetalert2.min.css" rel="stylesheet">
 
     @yield('third_party_stylesheets')
 
     @stack('page_css')
+    <script src="/plugins/jquery/jquery.min.js"></script>
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed ta-admin-shell">
@@ -85,9 +86,9 @@
     </footer>
 </div>
 
-<script src="{{ mix('js/app.js') }}"></script>
 <script src="/plugins/sweetalert2/sweetalert2.min.js"></script>
 @yield('third_party_scripts')
+@vite('resources/js/app.js')
 
 @stack('page_scripts')
 </body>

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\Rule;
 
 class UserCreateRequest extends FormRequest
@@ -29,7 +30,7 @@ class UserCreateRequest extends FormRequest
         return [
             'email' => $emailRule,
             'username' => 'required|unique:users,username',
-            'password' => 'required|min:6',
+            'password' => ['required', Password::defaults()],
             'status' => ['required', Rule::in(['active', 'inactive', 'ban'])],
             'role_name' => ['required', Rule::in(User::roles())],
             'name' => 'required',

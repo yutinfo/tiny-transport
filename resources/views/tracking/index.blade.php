@@ -47,6 +47,7 @@
 
     {{-- Brand rename contract: the company name is injected here from config only. --}}
     <script>window.__BRAND = @json(['name' => config('app.name')]);</script>
+    @vite('resources/js/tracking/app.js')
 </head>
 <body>
     <div id="tracking-app"></div>
@@ -58,7 +59,5 @@
             <p>กลับสู่ <a href="{{ url('/') }}">หน้าแรก</a> · สำหรับพนักงาน <a href="{{ url('/login') }}">เข้าสู่ระบบ</a></p>
         </div>
     </noscript>
-
-    <script src="{{ asset('js/tracking.js') }}"></script>
 </body>
 </html>

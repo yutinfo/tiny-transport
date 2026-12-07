@@ -26,6 +26,11 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', [App\Http\Controllers\OrderController::class, 'index'])->name('admin.orders.index');
             Route::get('/data', [App\Http\Controllers\OrderController::class, 'data'])->name('admin.orders.data');
             Route::get('/create', [App\Http\Controllers\OrderController::class, 'create'])->name('admin.orders.create');
+            Route::get('/import', [App\Http\Controllers\OrderImportController::class, 'create'])->name('admin.orders.import');
+            Route::get('/import/template', [App\Http\Controllers\OrderImportController::class, 'template'])->name('admin.orders.import.template');
+            Route::post('/import', [App\Http\Controllers\OrderImportController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('admin.orders.import.store');
             Route::get('/{order}/labels', [App\Http\Controllers\ParcelLabelController::class, 'order'])->name('admin.orders.labels');
             Route::get('/{id}', [App\Http\Controllers\OrderController::class, 'edit'])->name('admin.orders.edit');
             Route::post('/store', [App\Http\Controllers\OrderController::class, 'store'])->name('admin.orders.store');
@@ -86,6 +91,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/trip-items/{tripItem}/remove', [App\Http\Controllers\TripController::class, 'removeItem'])->name('admin.trip-items.remove');
         Route::post('/trip-items/{tripItem}/delivery-status', [App\Http\Controllers\TripController::class, 'updateDeliveryStatus'])->name('admin.trip-items.delivery-status');
         Route::post('/trip-items/{tripItem}/payment-status', [App\Http\Controllers\TripController::class, 'updatePaymentStatus'])->name('admin.trip-items.payment-status');
+        Route::get('/trip-items/{tripItem}/proof/{kind}', [App\Http\Controllers\TripItemProofController::class, 'show'])->whereIn('kind', ['photo', 'signature'])->name('admin.trip-items.proof.show');
         Route::delete('/trip-costs/{tripCost}', [App\Http\Controllers\TripCostController::class, 'destroy'])->name('admin.trip-costs.destroy');
         Route::post('/driver/trip-items/{tripItem}/delivery-status', [App\Http\Controllers\DriverTripController::class, 'updateDeliveryStatus'])->name('admin.driver.trip-items.delivery-status');
         Route::post('/driver/trip-items/{tripItem}/payment-status', [App\Http\Controllers\DriverTripController::class, 'updatePaymentStatus'])->name('admin.driver.trip-items.payment-status');
@@ -107,5 +113,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/store', [App\Http\Controllers\UserController::class, 'store'])->name('admin.users.store');
         Route::get('/{id}', [App\Http\Controllers\UserController::class, 'edit'])->name('admin.users.edit');
         Route::put('/update/{id}', [App\Http\Controllers\UserController::class, 'update'])->name('admin.users.update');
+    });
+    Route::prefix('audit-logs')->middleware('role:admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\AuditLogController::class, 'index'])->name('admin.audit-logs.index');
+        Route::get('/data', [App\Http\Controllers\AuditLogController::class, 'data'])->name('admin.audit-logs.data');
     });
 });

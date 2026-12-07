@@ -38,6 +38,12 @@
         <section class="content">
             <div class="row">
                 <div class="col-md-12">
+                    @if(session('success'))
+                        <div class="alert alert-success alert-dismissible" role="status">
+                            <button type="button" class="close" data-dismiss="alert" aria-label="ปิด">&times;</button>
+                            {{ session('success') }}
+                        </div>
+                    @endif
                     @include('layouts.alert-message')
                 </div>
             </div>

@@ -10,6 +10,7 @@ use App\Services\DriverService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use InvalidArgumentException;
 
 class DriverController extends Controller
@@ -181,7 +182,7 @@ class DriverController extends Controller
     public function resetPassword(Request $request, Driver $driver)
     {
         $request->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ], [
             'required' => ':attribute จำเป็นต้องกรอก',
             'min' => ':attribute อย่างน้อย 8 ตัวอักษร',
@@ -295,7 +296,7 @@ class DriverController extends Controller
 
             $request->validate([
                 'username' => ['required', 'string', 'unique:users,username'],
-                'password' => ['required', 'string', 'min:8', 'confirmed'],
+                'password' => ['required', 'string', 'confirmed', Password::defaults()],
                 'email' => $emailRule,
             ], [
                 'required' => ':attribute จำเป็นต้องกรอก',

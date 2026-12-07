@@ -561,7 +561,7 @@ function hideContactSuggestions(contactType) {
 }
 
 function escapeHtml(value) {
-    return String(value || '')
+    return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -951,10 +951,10 @@ async function showReceiversDataTable() {
          $('#table_tbody_receivers').append([
 				`<tr id="tr-${index+1}">
                  <td >${index+1}</td>
-                <td >${dataObj['receive_name']}</td>
-                <td >${dataObj['receive_province_text']}</td>
-                <td >${dataObj['parcel_description']}</td>
-                <td >${dataObj['parcel_pice']} (${pickupType})</td>
+                <td >${escapeHtml(dataObj['receive_name'])}</td>
+                <td >${escapeHtml(dataObj['receive_province_text'])}</td>
+                <td >${escapeHtml(dataObj['parcel_description'])}</td>
+                <td >${escapeHtml(dataObj['parcel_pice'])} (${escapeHtml(pickupType)})</td>
                 <td class="text-center"><a href="javascript:removeReceiver('${e}','tr-${index+1}')" class="text-danger" ><i class="fas fa-trash-alt"></i></a></td>
                 </tr>`
 		]);

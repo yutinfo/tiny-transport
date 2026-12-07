@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\OrderReceive;
+use App\Services\ActivityLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -85,6 +86,15 @@ class OrderReciverController extends Controller
         $result = DB::transaction(function () use ($id) {
             $receiver = OrderReceive::findOrFail($id);
             $order = $receiver->order;
+            $old = [
+                'order_id' => $receiver->order_id,
+                'parcel_code' => $receiver->parcel_code,
+                'receive_name' => $receiver->receive_name,
+                'receive_mobile' => $receiver->receive_mobile,
+                'parcel_pice' => (float) $receiver->getParcelPriceValue(),
+                'payment_type' => $receiver->payment_type,
+                'delivery_status' => $receiver->delivery_status,
+            ];
 
             $receiver->delete();
 
@@ -95,6 +105,14 @@ class OrderReciverController extends Controller
                     'parcel_total' => $remainingReceivers->sum(fn ($r) => $r->getParcelPriceValue()),
                 ]);
             }
+
+            app(ActivityLogger::class)->log(
+                'order_receive.deleted',
+                $receiver,
+                $old,
+                [],
+                'ลบรายการพัสดุ ' . $receiver->parcel_code
+            );
 
             return [
                 'deleted' => true,

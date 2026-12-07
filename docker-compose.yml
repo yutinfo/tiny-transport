@@ -1,5 +1,9 @@
 name: tiny-transport
 
+# Secrets are NOT stored in this file. Compose reads them from the project's
+# .env (copy .env.example → .env, then fill in the "Docker" block). It refuses
+# to start if a required secret is missing.
+
 services:
   app:
     build:
@@ -8,23 +12,24 @@ services:
       - "8000:80"
     environment:
       APP_NAME: "Tiny Transport"
-      APP_ENV: local
-      APP_KEY: "base64:QOwG5GAuQ9YYGCETHUD9PtA16NlCr6K0PgKep35gf54="
-      APP_DEBUG: "true"
-      APP_URL: http://localhost:8000
+      APP_ENV: ${APP_ENV:-local}
+      APP_KEY: ${APP_KEY:?Set APP_KEY in .env - see the Docker block in .env.example}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:-http://localhost:8000}
       LOG_CHANNEL: daily
-      LOG_LEVEL: debug
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
       DB_CONNECTION: mysql
       DB_HOST: mysql
       DB_PORT: 3306
       DB_DATABASE: tiny_transport
       DB_USERNAME: tatransport
-      DB_PASSWORD: tatransport
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
       CACHE_DRIVER: file
       FILESYSTEM_DISK: local
       QUEUE_CONNECTION: sync
       SESSION_DRIVER: file
-      SESSION_LIFETIME: 3600
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-720}
+      SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-false}
     volumes:
       - .:/var/www/html
       - /var/www/html/vendor
@@ -34,18 +39,22 @@ services:
         condition: service_healthy
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     ports:
-      - "33306:3306"
+      # Local tools only — never expose the database on the network.
+      - "127.0.0.1:33306:3306"
     environment:
       MYSQL_DATABASE: tiny_transport
       MYSQL_USER: tatransport
-      MYSQL_PASSWORD: tatransport
-      MYSQL_ROOT_PASSWORD: eggdigital
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:?Set DOCKER_DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DOCKER_DB_ROOT_PASSWORD:?Set DOCKER_DB_ROOT_PASSWORD in .env}
     volumes:
       - mysql-data:/var/lib/mysql
+      # Creates tiny_transport_testing for the PHPUnit suite on first init.
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-peggdigital"]
+      # ping succeeds once the server accepts connections; no password needed.
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
       interval: 10s
       timeout: 5s
       retries: 10

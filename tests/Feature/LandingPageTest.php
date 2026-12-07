@@ -12,6 +12,7 @@ class LandingPageTest extends TestCase
 
     public function test_guest_sees_landing_page(): void
     {
+        $this->withVite();
         $response = $this->get('/');
 
         $response->assertOk();
@@ -21,7 +22,9 @@ class LandingPageTest extends TestCase
         // Public links live in the shell/noscript so guests + crawlers find them.
         $response->assertSee('/login', false);
         $response->assertSee('/tracking', false);
-        $response->assertSee('js/landing.js', false);
+        // Loads its own Vite entry (not the admin bundle).
+        $response->assertSee($this->viteEntryFile('resources/js/landing/app.js'), false);
+        $response->assertDontSee($this->viteEntryFile('resources/js/app.js'), false);
     }
 
     public function test_authed_admin_is_redirected_to_admin(): void

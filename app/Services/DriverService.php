@@ -9,6 +9,15 @@ use InvalidArgumentException;
 
 class DriverService
 {
+    public function __construct(private ?ActivityLogger $activityLogger = null)
+    {
+    }
+
+    private function activityLogger(): ActivityLogger
+    {
+        return $this->activityLogger ??= app(ActivityLogger::class);
+    }
+
     /**
      * Create a driver and optionally create/link a login account.
      *
@@ -22,13 +31,45 @@ class DriverService
             $data['code'] = Driver::generateCode();
             $data['user_id'] = $this->resolveAccount($account, $data);
 
-            return Driver::create($data);
+            $driver = Driver::create($data);
+
+            $this->activityLogger()->log(
+                'driver.created',
+                $driver,
+                [],
+                $driver->only([
+                    'code',
+                    'name',
+                    'last_name',
+                    'mobile',
+                    'license_plate',
+                    'driver_license_no',
+                    'area_name',
+                    'status',
+                    'user_id',
+                ]),
+                'สร้างข้อมูลคนขับ ' . $driver->code
+            );
+
+            if ($driver->user_id !== null) {
+                $this->activityLogger()->log(
+                    'driver.account_linked',
+                    $driver,
+                    ['user_id' => null],
+                    ['user_id' => $driver->user_id],
+                    'ผูกบัญชีผู้ใช้กับคนขับ ' . $driver->code
+                );
+            }
+
+            return $driver;
         });
     }
 
     public function updateDriver(Driver $driver, array $data, array $account = []): Driver
     {
         return DB::transaction(function () use ($driver, $data, $account) {
+            $oldUserId = $driver->user_id;
+            $oldStatus = $driver->status;
             $userId = $this->resolveAccount($account, $data, $driver);
 
             // 'keep' leaves the existing linkage untouched.
@@ -38,6 +79,37 @@ class DriverService
 
             $driver->fill($data);
             $driver->save();
+
+            [$old, $new] = $this->activityLogger()->fromModelChanges($driver);
+            if ($old !== [] || $new !== []) {
+                $this->activityLogger()->log(
+                    'driver.updated',
+                    $driver,
+                    $old,
+                    $new,
+                    'แก้ไขข้อมูลคนขับ ' . $driver->code
+                );
+            }
+
+            if ($oldUserId !== $driver->user_id) {
+                $this->activityLogger()->log(
+                    $driver->user_id !== null ? 'driver.account_linked' : 'driver.account_unlinked',
+                    $driver,
+                    ['user_id' => $oldUserId],
+                    ['user_id' => $driver->user_id],
+                    ($driver->user_id !== null ? 'ผูกบัญชีผู้ใช้กับคนขับ ' : 'ยกเลิกการผูกบัญชีผู้ใช้กับคนขับ ') . $driver->code
+                );
+            }
+
+            if ($oldStatus !== $driver->status) {
+                $this->activityLogger()->log(
+                    'driver.status_changed',
+                    $driver,
+                    ['status' => $oldStatus],
+                    ['status' => $driver->status],
+                    'เปลี่ยนสถานะคนขับ ' . $driver->code
+                );
+            }
 
             // Keep the linked user's active/inactive state in sync with the driver.
             $this->syncUserStatus($driver->fresh());
@@ -57,12 +129,24 @@ class DriverService
             }
 
             $user = $driver->user;
+            $old = array_merge(
+                $driver->only(['code', 'name', 'last_name', 'mobile', 'license_plate', 'area_name', 'status', 'user_id']),
+                ['delete_account' => $deleteAccount]
+            );
 
             $driver->delete();
 
             if ($deleteAccount && $user) {
                 $user->delete();
             }
+
+            $this->activityLogger()->log(
+                'driver.deleted',
+                $driver,
+                $old,
+                [],
+                'ลบข้อมูลคนขับ ' . $driver->code
+            );
         });
     }
 
@@ -72,12 +156,21 @@ class DriverService
     public function toggleStatus(Driver $driver): Driver
     {
         return DB::transaction(function () use ($driver) {
+            $oldStatus = $driver->status;
             $driver->status = $driver->status === Driver::STATUS_ACTIVE
                 ? Driver::STATUS_INACTIVE
                 : Driver::STATUS_ACTIVE;
             $driver->save();
 
             $this->syncUserStatus($driver);
+
+            $this->activityLogger()->log(
+                'driver.status_changed',
+                $driver,
+                ['status' => $oldStatus],
+                ['status' => $driver->status],
+                'เปลี่ยนสถานะคนขับ ' . $driver->code
+            );
 
             return $driver->refresh();
         });
@@ -89,12 +182,21 @@ class DriverService
     public function linkAccount(Driver $driver, int $userId): Driver
     {
         return DB::transaction(function () use ($driver, $userId) {
+            $oldUserId = $driver->user_id;
             $user = $this->assertLinkableUser($userId, $driver);
 
             $driver->user_id = $user->id;
             $driver->save();
 
             $this->syncUserStatus($driver);
+
+            $this->activityLogger()->log(
+                'driver.account_linked',
+                $driver,
+                ['user_id' => $oldUserId],
+                ['user_id' => $driver->user_id],
+                'ผูกบัญชีผู้ใช้กับคนขับ ' . $driver->code
+            );
 
             return $driver->refresh();
         });
@@ -106,10 +208,19 @@ class DriverService
     public function createAndLinkAccount(Driver $driver, array $credentials): Driver
     {
         return DB::transaction(function () use ($driver, $credentials) {
+            $oldUserId = $driver->user_id;
             $user = $this->createDriverUser($credentials, $driver);
 
             $driver->user_id = $user->id;
             $driver->save();
+
+            $this->activityLogger()->log(
+                'driver.account_linked',
+                $driver,
+                ['user_id' => $oldUserId],
+                ['user_id' => $driver->user_id],
+                'ผูกบัญชีผู้ใช้กับคนขับ ' . $driver->code
+            );
 
             return $driver->refresh();
         });
@@ -125,6 +236,17 @@ class DriverService
 
         $user->password = $password;
         $user->save();
+
+        $this->activityLogger()->log(
+            'driver.password_reset',
+            $driver,
+            [],
+            [
+                'user_id' => $user->id,
+                'username' => $user->username,
+            ],
+            'รีเซ็ตรหัสผ่านคนขับ ' . $driver->code
+        );
     }
 
     /**

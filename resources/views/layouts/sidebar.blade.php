@@ -13,6 +13,14 @@
         <nav class="mt-2">
             <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
                 @include('layouts.menu')
+                @if (Auth::user()?->role_name === 'admin')
+                <li class="nav-item">
+                    <a href="{{ route('admin.audit-logs.index') }}" class="nav-link {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}">
+                        <i class="nav-icon fas fa-history"></i>
+                        <p>บันทึกการใช้งาน</p>
+                    </a>
+                </li>
+                @endif
             </ul>
         </nav>
     </div>

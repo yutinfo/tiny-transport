@@ -108,4 +108,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{id}', [App\Http\Controllers\UserController::class, 'edit'])->name('admin.users.edit');
         Route::put('/update/{id}', [App\Http\Controllers\UserController::class, 'update'])->name('admin.users.update');
     });
+    Route::prefix('audit-logs')->middleware('role:admin')->group(function () {
+        Route::get('/', [App\Http\Controllers\AuditLogController::class, 'index'])->name('admin.audit-logs.index');
+        Route::get('/data', [App\Http\Controllers\AuditLogController::class, 'data'])->name('admin.audit-logs.data');
+    });
 });

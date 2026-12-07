@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderReceive;
 use App\Models\Contact;
+use App\Services\ActivityLogger;
 use App\Support\DataTable;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -16,6 +17,11 @@ use Illuminate\Support\Facades\Validator;
 
 class OrderController extends Controller
 {
+    private function activityLogger(): ActivityLogger
+    {
+        return app(ActivityLogger::class);
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -180,6 +186,21 @@ class OrderController extends Controller
 
             return $order;
         });
+
+        $this->activityLogger()->log(
+            'order.created',
+            $order_create,
+            [],
+            [
+                'code' => $order_create->code,
+                'customer_name' => $order_create->customer_name,
+                'customer_mobile' => $order_create->customer_mobile,
+                'parcel_amount' => $order_create->parcel_amount,
+                'parcel_total' => (float) $order_create->parcel_total,
+                'order_status' => $order_create->order_status,
+            ],
+            'สร้างออเดอร์ ' . $order_create->code
+        );
 
         return response()->json($order_create);
     }
@@ -452,10 +473,26 @@ class OrderController extends Controller
             DB::transaction(function () use ($id, $data_array) {
                 $order = Order::findOrFail($id);
                 $order->update($data_array['sender']);
+                [$old, $new] = $this->activityLogger()->fromModelChanges($order);
 
                 foreach (Arr::get($data_array, 'receivers', []) as $value) {
                     $receiver = OrderReceive::where('order_id', $order->id)->findOrFail($value['id']);
                     $receiver->update($value);
+                    [$rOld, $rNew] = $this->activityLogger()->fromModelChanges($receiver);
+                    if ($rOld !== [] || $rNew !== []) {
+                        $old['receivers.' . $receiver->id] = $rOld;
+                        $new['receivers.' . $receiver->id] = $rNew;
+                    }
+                }
+
+                if ($old !== [] || $new !== []) {
+                    $this->activityLogger()->log(
+                        'order.updated',
+                        $order,
+                        $old,
+                        $new,
+                        'แก้ไขออเดอร์ ' . $order->code
+                    );
                 }
             });
 

@@ -7,19 +7,21 @@ Guidance for **Claude Code** working in the Tiny Transport repository.
   contacts, delivery trips, driver management + driver portal, COD/cost
   tracking, parcel labels/QR/tracking, CSV exports, and public-facing pages
   (parcel tracking at `/web`, company landing at `/`).
-- **Stack:** Laravel 9 on PHP 8.0+, Laravel Sanctum, Blade + AdminLTE 3.1 /
-  Bootstrap 4.6 / jQuery 3.6 for admin/driver screens, **Vue 3 SPAs for public
-  pages** (separate Mix entries), Laravel Mix 6 (Webpack 5, Sass), MySQL.
-- **Runs on Docker Compose:** `app` (PHP 8.1 + Apache, http://localhost:8000) and
-  `mysql` (8.0, host port `33306`). Seeded login: `admin` / `password`.
+- **Stack:** Laravel 13 on PHP 8.6, Laravel Sanctum 4, Blade + AdminLTE 3.2 /
+  Bootstrap 4.6 / jQuery 3.8 for admin/driver screens, **Vue 3 SPAs for public
+  pages** (separate Vite entries), Vite 8 (Sass), MySQL 8.4.
+- **Runs on Docker Compose:** `app` (PHP 8.6 + Apache, http://localhost:8000) and
+  `mysql` (8.4, `127.0.0.1:33306`). Secrets (`APP_KEY`, `DOCKER_DB_*`) come from
+  `.env`. Seeded login (local/testing only): `admin` / `password`.
+- **Note:** the `laravel9` skill predates the Laravel 13 / Vite upgrade — where it
+  disagrees with the code (Mix, `$routeMiddleware`, `$dates`), the code wins.
 
 ## Golden rules
 1. **All PHP runs inside Docker.** Never host `php` / `php artisan` / `composer`.
    Use `docker compose exec app php artisan …` / `docker compose exec app composer …`.
    Frontend `npm` runs on the **host**.
-2. **Never hand-edit generated assets** (`public/css/app.css`, any Mix-built
-   `public/js/*.js` — `app.js`, `web.js`, `landing.js` — and
-   `public/mix-manifest.json`) — edit `resources/`, rebuild with `npm run dev`/`prod`.
+2. **Never hand-edit generated assets** (`public/build/**` and the plugins synced
+   into `public/plugins/**`) — edit `resources/`, rebuild with `npm run build`.
 3. **Read before you write**; make the smallest correct diff; don't rename
    routes/tables/columns without grepping every usage.
 4. **Driver access control is the #1 risk** — driver routes must scope to

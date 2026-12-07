@@ -1,6 +1,6 @@
 # Tiny Transport
 
-ระบบจัดการขนส่งและพัสดุขนาดเล็ก พัฒนาด้วย Laravel 9 — มีหน้าเว็บสาธารณะ (landing + ติดตามพัสดุ) ธีม tech-blue ด้วย Vue 3, หน้าแอดมินบน AdminLTE 3 สำหรับสร้างใบสั่งงาน รับพัสดุ จัดรอบจัดส่ง จัดการคนขับ และสรุปข้อมูล COD/ต้นทุน พร้อม driver portal สำหรับพนักงานขับรถ
+ระบบจัดการขนส่งและพัสดุขนาดเล็ก พัฒนาด้วย Laravel 13 — มีหน้าเว็บสาธารณะ (landing + ติดตามพัสดุ) ธีม tech-blue ด้วย Vue 3, หน้าแอดมินบน AdminLTE 3 สำหรับสร้างใบสั่งงาน รับพัสดุ จัดรอบจัดส่ง จัดการคนขับ และสรุปข้อมูล COD/ต้นทุน พร้อม driver portal สำหรับพนักงานขับรถ
 
 ## Features
 
@@ -10,6 +10,7 @@
 
 ### Admin (`/admin/*`)
 - **Orders & Order Receive** - สร้างใบสั่งงานขนส่ง บันทึกรายการผู้รับหลายรายการต่อออเดอร์ และลบรายการรับงานได้
+- **นำเข้าผู้รับจาก CSV** (`/admin/orders/import`) - สร้าง 1 ออเดอร์พร้อมผู้รับสูงสุด 500 รายการจากไฟล์ CSV (มีไฟล์ตัวอย่างให้ดาวน์โหลด) ถ้ามีแถวผิดจะไม่บันทึกเลยและแจ้งเลขแถวที่ผิด
 - **Contacts** - จัดการข้อมูลผู้ติดต่อ พร้อม API สำหรับค้นหา/แนะนำข้อมูลผู้ติดต่อ
 - **Dashboard** - สรุปยอดพัสดุ รายรับ COD สถานะจัดส่ง สถานะรอบขนส่ง และรายการล่าสุด
 - **Trip Management** - สร้างรอบจัดส่ง มอบหมายพัสดุเข้ารอบ เริ่มรอบ ปิดรอบ ยกเลิกรอบ และแก้ไขข้อมูลรอบ
@@ -18,32 +19,35 @@
 - **Parcel Labels & QR** - พิมพ์ใบปะหน้าพัสดุจากออเดอร์หรือรอบจัดส่ง พร้อม QR สำหรับติดตามพัสดุ
 - **Parcel Tracking (ภายใน)** - ค้นหา/ดูไทม์ไลน์พัสดุจากรหัสพัสดุ และบันทึกประวัติการแจ้งเตือนลูกค้า
 - **Server-side DataTables** - ตารางหลัก (ออเดอร์, รอบจัดส่ง, เลือกพัสดุเข้ารอบ, พัสดุในรอบ, ค้นหาพัสดุ) โหลด/ค้นหา/เรียงผ่าน AJAX endpoint `*/data`
-- **CSV Export** - ส่งออกรายการรอบจัดส่ง รายการพัสดุในรอบ และสรุป COD เป็น CSV
+- **CSV Export** - ส่งออกรายการรอบจัดส่ง รายการพัสดุในรอบ และสรุป COD เป็น CSV (กันสูตร Excel/CSV injection)
+- **Audit Log** (`/admin/audit-logs`, admin) - บันทึกการเข้าสู่ระบบ/ออกจากระบบ/login ล้มเหลว/ถูกล็อก และการสร้าง-แก้ไข-ลบ ออเดอร์ ผู้รับ รอบจัดส่ง พัสดุในรอบ (รวมยอด COD) คนขับ และผู้ใช้ พร้อม IP — ค่าลับถูกปิดบัง และลบรายการเก่ากว่า 365 วันอัตโนมัติ
 
 ### Driver Portal (`/driver/*`)
 - มุมมอง mobile-first ของพนักงานขับรถ: รายการรอบที่ได้รับมอบหมาย เริ่มรอบ อัปเดตสถานะจัดส่ง/การเก็บเงิน COD และส่งยอดปิดรอบ — เห็นเฉพาะรอบของตนเอง
+- **หลักฐานการส่ง (POD)** - ถ่ายรูปพัสดุ ให้ผู้รับเซ็นชื่อบนจอ และบันทึกชื่อผู้รับ — ไฟล์เก็บแบบ private ดูได้เฉพาะคนขับเจ้าของรอบและแอดมิน/พนักงาน
+- **สแกน QR** - สแกน QR บนใบปะหน้าด้วยกล้องมือถือ (หรือพิมพ์รหัส) เพื่อเลื่อนไปที่พัสดุนั้นในรอบ
 
 ### อื่นๆ
 - **Location API** - API จังหวัด อำเภอ และตำบล สำหรับฟอร์มที่อยู่
 
 ## Tech Stack
 
-- **Backend:** Laravel 9, PHP 8.0.2+
-- **Auth/API:** Laravel Sanctum
-- **Frontend:** Laravel Mix 6, Webpack 5, Sass
-- **UI (admin/driver):** AdminLTE 3.1, Bootstrap 4.6, jQuery 3.6
-- **UI (public pages):** Vue 3 SPA แยก bundle ต่อหน้า (`public/js/landing.js`, `public/js/tracking.js`)
-- **Database:** MySQL
-- **Docker:** PHP 8.1 Apache, MySQL 8.0
+- **Backend:** Laravel 13, PHP 8.6 (รองรับ 8.3+)
+- **Auth/API:** Laravel Sanctum 4
+- **Frontend:** Vite 8 (laravel-vite-plugin), Sass
+- **UI (admin/driver):** AdminLTE 3.2, Bootstrap 4.6, jQuery 3.8
+- **UI (public pages):** Vue 3.5 SPA แยก entry ต่อหน้า (`resources/js/landing/app.js`, `resources/js/tracking/app.js`)
+- **Database:** MySQL 8.4 LTS
+- **Docker:** PHP 8.6 Apache, MySQL 8.4
 
 ชื่อแบรนด์ทั้งระบบอ่านจาก `APP_NAME` ใน `.env` (`config('app.name')`) — เปลี่ยนชื่อบริษัทได้ที่จุดเดียว
 
 ## Requirements
 
-- PHP 8.0.2+
-- Composer
-- MySQL
-- Node.js + npm
+- PHP 8.3+ (แนะนำ 8.6) พร้อม ext `intl`, `mbstring`, `pdo_mysql`, `zip`
+- Composer 2
+- MySQL 8.4
+- Node.js 22+ + npm
 - Docker + Docker Compose ถ้ารันด้วย Docker
 
 ## Local Setup
@@ -59,47 +63,67 @@ php artisan key:generate
 
 ```bash
 php artisan migrate
-php artisan db:seed
-npm run dev
+php artisan db:seed          # local/testing เท่านั้น — สร้างบัญชีและข้อมูลตัวอย่าง
+npm run build                # หรือ npm run dev ระหว่างพัฒนา (Vite dev server + hot reload)
 php artisan serve
 ```
 
 เปิดแอปที่ `http://localhost:8000`
 
-> **ความปลอดภัย:** seeder สร้างบัญชีและข้อมูลตัวอย่างสำหรับ **พัฒนาเท่านั้น** (ดูได้ใน `database/seeders/`) — ห้ามรัน seeder บนระบบจริง และต้องเปลี่ยนรหัสผ่านทุกบัญชีก่อนใช้งานจริง
+> **ความปลอดภัย:** `db:seed` สร้างบัญชีตัวอย่าง (`admin` / `password` ฯลฯ) **เฉพาะเมื่อ `APP_ENV` เป็น `local` หรือ `testing`** — ระบบจริงจะได้แค่ข้อมูลจังหวัด/อำเภอ/ตำบล ให้สร้างผู้ดูแลคนแรกด้วย
+>
+> ```bash
+> php artisan user:create-admin <username> --email=you@example.com
+> ```
+>
+> คำสั่งจะถามรหัสผ่านแบบซ่อน (อย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข)
 
 ## Docker
 
-```bash
-docker compose up -d --build
-docker compose exec app php artisan migrate
-docker compose exec app php artisan db:seed
+`docker-compose.yml` ไม่มีรหัสผ่านฝังไว้แล้ว — ต้องตั้งค่าใน `.env` ก่อน (compose จะไม่ยอมเริ่มถ้าขาด) ดูบล็อก Docker ใน `.env.example`:
+
+```dotenv
+APP_KEY=base64:...            # สร้างด้วยคำสั่งด้านล่าง
+DOCKER_DB_PASSWORD=...        # รหัสผ่าน user ของแอป
+DOCKER_DB_ROOT_PASSWORD=...   # รหัสผ่าน root ของ MySQL
 ```
 
-เปิดแอปที่ `http://localhost:8000`
+```bash
+docker run --rm php:8.6-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
+```
 
-ค่าเชื่อมต่อฐานข้อมูลกำหนดใน `docker-compose.yml` / `.env` (MySQL expose ที่ host port `33306`) — ค่าเริ่มต้นเหมาะกับเครื่อง dev เท่านั้น เปลี่ยนทั้งหมดก่อนนำไป deploy
+จากนั้น:
+
+```bash
+npm install && npm run build
+docker compose up -d --build
+docker compose exec app php artisan migrate
+docker compose exec app php artisan db:seed      # dev เท่านั้น
+```
+
+เปิดแอปที่ `http://localhost:8000` — MySQL เปิดที่ `127.0.0.1:33306` (เฉพาะเครื่องตัวเอง) และ `APP_DEBUG` ปิดเป็นค่าเริ่มต้น
 
 คำสั่งที่ใช้บ่อย:
 
 ```bash
 docker compose logs app
-docker compose exec -e APP_ENV=testing app php artisan test
+docker compose exec app php artisan test    # ใช้ฐานข้อมูลแยก tiny_transport_testing
 docker compose down
 ```
 
 ## Frontend Assets
 
 - Sass หลัก: `resources/sass/app.scss` (ธีมแอดมินอยู่ใน `_modern-ui.scss`, driver portal ใน `_driver.scss`, หน้า login ใน `_login.scss`)
-- Vue public pages: `resources/js/landing/`, `resources/js/tracking/` — แต่ละหน้าเป็น Mix entry แยกของตัวเอง
+- JS แอดมิน/คนขับ: `resources/js/app.js` (Bootstrap + AdminLTE) — jQuery โหลดเป็น script ปกติจาก `public/plugins/jquery` ก่อนปลั๊กอิน
+- Vue public pages: `resources/js/landing/`, `resources/js/tracking/` — แต่ละหน้าเป็น Vite entry แยกของตัวเอง
+- ปลั๊กอิน AdminLTE ที่ใช้ (DataTables, Select2, SweetAlert2 ฯลฯ) ถูกคัดลอกจาก `node_modules/admin-lte` ไป `public/plugins` ตอน `npm run build` (`scripts/sync-plugins.mjs`)
 
 ```bash
-npm run dev
-npm run watch
-npm run prod
+npm run dev      # Vite dev server + hot reload
+npm run build    # sync plugins + build ไป public/build
 ```
 
-หลีกเลี่ยงการแก้ไฟล์ที่ build แล้ว (`public/css/*`, `public/js/*.js`, `public/mix-manifest.json`) โดยตรง ให้แก้ source แล้ว build ใหม่แทน
+ห้ามแก้ไฟล์ที่ build แล้ว (`public/build/**`, `public/plugins/**`) โดยตรง ให้แก้ source แล้ว build ใหม่แทน
 
 ## Main Web Routes
 
@@ -123,6 +147,9 @@ npm run prod
 | DELETE | `/admin/order-receive/{id}` | ลบรายการรับพัสดุ |
 | GET/POST | `/admin/contacts` | จัดการข้อมูลผู้ติดต่อ |
 | GET/POST | `/admin/users` | จัดการผู้ใช้งาน เฉพาะ admin |
+| GET | `/admin/audit-logs` | บันทึกการใช้งาน (audit log) เฉพาะ admin |
+| GET/POST | `/admin/orders/import` | นำเข้าผู้รับจาก CSV (+ `/import/template` ไฟล์ตัวอย่าง) |
+| GET | `/admin/trip-items/{tripItem}/proof/{photo\|signature}` | ดูไฟล์หลักฐานการส่ง |
 | GET | `/admin/drivers` | รายการคนขับรถ (admin, staff) |
 | GET/POST | `/admin/drivers/create`, `/admin/drivers` | สร้างคนขับ + ผูกบัญชี login (admin) |
 | GET/PUT/DELETE | `/admin/drivers/{driver}` | ดู/แก้ไข/ลบคนขับ (ดู: admin+staff, แก้/ลบ: admin) |
@@ -162,6 +189,8 @@ npm run prod
 | POST | `/driver/trips/{trip}/submit` | คนขับส่งยอดและเปลี่ยนรอบเป็นรอตรวจสอบ |
 | POST | `/driver/trip-items/{tripItem}/delivery-status` | คนขับอัปเดตสถานะจัดส่งพัสดุของตนเอง |
 | POST | `/driver/trip-items/{tripItem}/payment-status` | คนขับบันทึกยอดเก็บเงิน COD ของตนเอง |
+| POST | `/driver/trip-items/{tripItem}/proof` | คนขับบันทึกหลักฐานการส่ง (รูป/ลายเซ็น/ชื่อผู้รับ) |
+| GET | `/driver/trip-items/{tripItem}/proof/{photo\|signature}` | ดูไฟล์หลักฐานของรอบตนเอง |
 
 Role `driver` ใช้สำหรับบัญชีคนขับรถ หลังเข้าสู่ระบบจะถูกส่งไปที่ `/driver` และเห็นเฉพาะรอบขนส่งที่ `trips.driver_user_id` ตรงกับบัญชีของตนเอง
 
@@ -179,7 +208,9 @@ API สาธารณะ (ไม่ต้อง auth):
 | GET | `/api/district` | รายการตำบล |
 | GET | `/api/district/{id}` | รายละเอียดตำบล |
 
-API ต่อไปนี้อยู่หลัง `auth:sanctum`:
+`/api/track` จำกัด 30 ครั้ง/นาที/IP และคืนเฉพาะข้อมูลที่จำเป็น (ชื่อผู้รับถูกปิดบังบางส่วน, ที่อยู่แสดงแค่อำเภอ/จังหวัด)
+
+API ต่อไปนี้อยู่หลัง `auth:sanctum` และใช้ได้เฉพาะ role `admin`/`staff` (token ของคนขับได้ 403):
 
 | Method | Path | Description |
 | --- | --- | --- |
@@ -223,16 +254,25 @@ waiting, paid, unpaid, waived
 - `order_receives` รองรับทั้ง `parcel_price` และชื่อเดิม `parcel_pice`; model จะ sync ค่าระหว่างสอง field เพื่อรองรับโค้ดเก่าและโค้ดใหม่
 - Migration ล่าสุดมี index เพิ่มเติมสำหรับ `order_receives` และ `trips` (`driver_id, trip_date`) เพื่อช่วยงานค้นหาและ dashboard
 
+## Security
+
+- Security headers ทุก response (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, CSP แบบไม่บล็อกสคริปต์, HSTS เมื่อเป็น HTTPS) และ Apache ไม่เปิดเผยเวอร์ชัน
+- Rate limit: login 20 ครั้ง/นาที/IP (+ ล็อกตามชื่อผู้ใช้), `/api/track` 30 ครั้ง/นาที/IP
+- นโยบายรหัสผ่าน: อย่างน้อย 8 ตัว มีตัวอักษรและตัวเลข (ผู้ใช้และคนขับ)
+- บัญชีที่ถูกปิดใช้งานจะถูกออกจากระบบในคำขอถัดไป; เปลี่ยนรหัสผ่านแล้ว session อื่นหมดอายุ
+- CORS จำกัดที่ `CORS_ALLOWED_ORIGINS` (ค่าเริ่มต้น = `APP_URL`), Sanctum token หมดอายุตาม `SANCTUM_TOKEN_EXPIRATION` (นาที)
+- ตารางข้อมูลจำกัด 200 แถวต่อหน้า, CSV export กันสูตร, ข้อความในฟอร์มถูก escape ก่อนแสดง
+- ตั้ง `SESSION_SECURE_COOKIE=true` เมื่อใช้งานผ่าน HTTPS
+
 ## Testing & Validation
 
 ```bash
 # ใน Docker
-docker compose exec -e APP_ENV=testing app php artisan test
+docker compose exec app php artisan test
 docker compose exec app php artisan route:list
 
 # Assets (บน host)
-npm run dev
-npm run prod
+npm run build
 ```
 
 ถ้าเปลี่ยน migration หรือ seed ให้ทดสอบ lifecycle ฐานข้อมูลที่เกี่ยวข้อง เช่น `php artisan migrate:fresh --seed` หรือคำสั่ง Docker เทียบเท่า
